@@ -1,0 +1,40 @@
+    1  git clone https://gitee.com/zhang-chaoyang-2602/front.git
+    2  git clone https://gitee.com/zhang-chaoyang-2602/front.git
+    3  #!/bin/bash
+    4  # ===== 作业2练习脚本：三级目录 + 多个文件夹 + cd/mkdir/ls -al + 绝对/相对路径 =====
+    5  cd /c/Users/yz/Doubao/chats/2026-10-10/new-chat/10-10-practice
+    6  pwd
+    7  # ---- 1. 新建三级目录 ----
+    8  mkdir -p level1/level2/level3
+    9  # ---- 2. 新建多个文件夹 ----
+   10  mkdir dirA dirB dirC
+   11  # ---- 3. 查看当前目录（相对当前路径） ----
+   12  ls -al
+   13  # ---- 4. 相对路径逐级进入三级目录 ----
+   14  cd level1
+   15  ls -al
+   16  cd level2
+   17  ls -al
+   18  cd level3
+   19  pwd
+   20  ls -al
+   21  # ---- 5. 绝对路径直接跳回练习根目录 ----
+   22  cd /c/Users/yz/Doubao/chats/2026-10-10/new-chat/10-10-practice
+   23  pwd
+   24  # ---- 6. 相对路径返回上一级 ----
+   25  cd ..
+   26  pwd
+   27  cd 10-10-practice
+   28  # ---- 7. 用绝对路径新建文件夹 ----
+   29  mkdir /c/Users/yz/Doubao/chats/2026-10-10/new-chat/10-10-practice/dirD
+   30  # ---- 8. 相对路径进入文件夹再返回 ----
+   31  cd dirA
+   32  pwd
+   33  cd ..
+   34  ls -al
+   35  # ---- 9. 相对路径一次进入三级目录 ----
+   36  cd level1/level2/level3
+   37  pwd
+   38  cd /c/Users/yz/Doubao/chats/2026-10-10/new-chat/10-10-practice
+   39  # ---- 10. 导出本次命令历史到作业文件 ----
+   40  history >> /c/Users/yz/Doubao/chats/2026-10-10/new-chat/10-10-path.txt
