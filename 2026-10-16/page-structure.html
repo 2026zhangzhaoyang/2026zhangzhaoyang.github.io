@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 基本结构：字符编码、关键词、描述、标题 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="页面结构,HTML,语义标签,2636030220">
+    <meta name="description" content="对照《页面结构》讲义完成的基础页面结构练习，学号 2636030220">
+    <title>页面结构练习 - 2636030220</title>
+</head>
+<body>
+    <!-- 通用容器 div：包裹整页，是语义标签不好表达时的兜底容器 -->
+    <div>
+        <!-- 页眉 header：定义文档页眉 -->
+        <header>
+            <h1>后盾人</h1>
+            <!-- 导航 nav：设置导航链接 -->
+            <nav>
+                <ul>
+                    <li><a href="">后盾人</a></li>
+                    <li><a href="">系统课程</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- 主要区域 main：页面主要区域，一个页面最好只出现一次 -->
+        <main>
+            <!-- 内容区域 article：独立的自包含内容容器 -->
+            <article>
+                <!-- 区块定义 section：一组相似内容的组合 -->
+                <section>
+                    <h2>锁机制</h2>
+                    <p>数据库并发控制中用于保证数据一致性的机制。</p>
+                </section>
+                <section>
+                    <h2>事物处理</h2>
+                    <p>一组不可分割的操作，要么全部成功要么全部失败。</p>
+                </section>
+            </article>
+
+            <!-- 附加区域 aside：与主要区域无关的侧栏内容 -->
+            <aside>
+                <h2>社区小贴</h2>
+                <p>后盾人是一个主张友好、分享、自由的技术交流社区。</p>
+            </aside>
+        </main>
+
+        <!-- 页脚 footer：文档作者、版权信息等 -->
+        <footer>
+            <p>我们的使命:传播互联网前沿技术，帮助更多的人实现梦想</p>
+            <p>学号：2636030220 张朝阳</p>
+        </footer>
+    </div>
+</body>
+</html>
