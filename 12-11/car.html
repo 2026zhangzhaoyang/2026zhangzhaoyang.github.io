@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 绝对定位综合练习：父相子绝，把小汽车的轮子、车窗、车灯摆到车身对应位置 -->
+    <meta charset="utf-8">
+    <title>父相子绝不能小汽车 car - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 15px; margin: 16px 0 8px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* 马路：定位参照区，车放在上面 */
+        .road {
+            position: relative;
+            height: 260px;
+            background: linear-gradient(#eaf2fa, #dde6ef);
+            border: 1px solid #c7d3e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        /* 路面的虚线，用背景渐变画出来，顺便复习背景设置 */
+        .road::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 26px;
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(to right, #fff 0 30px, transparent 30px 60px);
+        }
+
+        /* 车身容器：relative，作为所有配件的参照物 */
+        .car {
+            position: relative;
+            width: 340px;
+            height: 140px;
+            margin: 80px auto 0;
+        }
+
+        /* 车顶：绝对定位到车身左上方 */
+        .roof {
+            position: absolute;
+            left: 76px;
+            top: 0;
+            width: 158px;
+            height: 52px;
+            background: #2f6fb5;
+            border-radius: 30px 34px 0 0;
+        }
+
+        /* 车身主体：绝对定位到容器底部 */
+        .body {
+            position: absolute;
+            left: 0;
+            bottom: 26px;
+            width: 340px;
+            height: 62px;
+            background: #3b7fc4;
+            border-radius: 12px 40px 10px 10px;
+            box-shadow: 0 4px 0 #24598c;
+        }
+
+        /* 车窗：参照车身，所以写 left / top 是相对车身算的 */
+        .window {
+            position: absolute;
+            left: 24px;
+            top: 10px;
+            width: 74px;
+            height: 34px;
+            background: #dbeefc;
+            border: 2px solid #24598c;
+            border-radius: 4px;
+        }
+        .window.back {
+            left: 108px;
+            width: 80px;
+        }
+
+        /* 车灯：贴在车头右下角 */
+        .light {
+            position: absolute;
+            right: 8px;
+            top: 18px;
+            width: 22px;
+            height: 14px;
+            background: #ffd75e;
+            border: 2px solid #c9a11f;
+            border-radius: 3px;
+        }
+
+        /* 车轮：绝对定位挂在车身下方，一半露在车身外面 */
+        .wheel {
+            position: absolute;
+            bottom: 0;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #2b2f36;
+            border: 9px solid #8f9aa6;
+        }
+        .wheel-left { left: 46px; }
+        .wheel-right { right: 46px; }
+
+        /* 地面阴影：以车容器为参照 */
+        .shadow {
+            position: absolute;
+            left: 20px;
+            bottom: 16px;
+            width: 300px;
+            height: 12px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,.25), rgba(0,0,0,0));
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <h1>父相子绝不能小汽车</h1>
+    <p class="note">思路：车身容器写 relative 定住参照，轮子、车窗、车灯全部 absolute，用边偏移摆到该在的位置。学号：2636030220</p>
+
+    <div class="panel">
+        <div class="road">
+            <div class="car">
+                <div class="shadow"></div>
+                <div class="roof"></div>
+                <div class="body">
+                    <div class="window"></div>
+                    <div class="window back"></div>
+                    <div class="light"></div>
+                </div>
+                <div class="wheel wheel-left"></div>
+                <div class="wheel wheel-right"></div>
+            </div>
+        </div>
+        <p class="note">车顶、车身、两个轮子、车窗、车灯，一共 7 个绝对定位的盒子，全部以 .car 为参照物。</p>
+    </div>
+
+    <div class="panel">
+        <h2>这个练习练的是什么</h2>
+        <p class="note">① relative 只负责「占住位置 + 当参照」，自己不移动；</p>
+        <p class="note">② 子元素 absolute 之后离开标准流，想放哪就写哪，不会被别的元素挤走；</p>
+        <p class="note">③ 轮子用 bottom: 0 加负的偏移量（或者直接负数），就能让它有一半压在车身下面；</p>
+        <p class="note">④ 换成 display: flex 或 float 也能拼出车，但定位是最自由的一种做法。</p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

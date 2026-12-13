@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 绝对定位居中练习：left/top 50% + transform 或 margin 负值，以及四边为 0 + margin:auto -->
+    <meta charset="utf-8">
+    <title>绝对定位居中 center - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 15px; margin-bottom: 8px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .list { display: flex; flex-wrap: wrap; gap: 15px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 12px;
+            width: 320px;
+        }
+        .stage {
+            position: relative;
+            height: 180px;
+            background: #eef3f9;
+            border: 1px dashed #a9bdd2;
+        }
+        .card {
+            position: absolute;
+            width: 140px;
+            height: 80px;
+            background: #2f6fb5;
+            color: #fff;
+            font-size: 12px;
+            text-align: center;
+            border-radius: 4px;
+        }
+        .card p { padding-top: 26px; line-height: 1.4; }
+
+        /* 方法一：left + top 50%，再用 transform 回退自身一半宽度（最常用，宽高不用固定） */
+        .m1 { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+        /* 方法二：left + top 50%，再用 margin 负值回退自身一半尺寸（必须知道宽高） */
+        .m2 { left: 50%; top: 50%; margin-left: -70px; margin-top: -40px; background: #d98634; }
+
+        /* 方法三：四个边偏移都写 0，配合 margin:auto 平均分配剩余空间 */
+        .m3 { left: 0; right: 0; top: 0; bottom: 0; margin: auto; background: #1f8a5b; }
+
+        /* 方法四：只做水平居中的写法，left:50% + margin-left */
+        .m4 { left: 50%; top: 40px; margin-left: -70px; background: #c0392b; }
+    </style>
+</head>
+<body>
+    <h1>绝对定位居中</h1>
+    <p class="note">「父相子绝」+ 边偏移做居中，是定位最常用的场景。学号：2636030220</p>
+
+    <div class="list">
+        <div class="panel">
+            <h2>① 50% + transform（推荐）</h2>
+            <div class="stage">
+                <div class="card m1"><p>left:50%<br>top:50%<br>translate(-50%,-50%)</p></div>
+            </div>
+            <p class="note">left/top 把盒子左上角推到中点，transform 再往回拉自身宽高的一半，宽高变了也不用改代码。</p>
+        </div>
+
+        <div class="panel">
+            <h2>② 50% + margin 负值</h2>
+            <div class="stage">
+                <div class="card m2"><p>left:50% top:50%<br>margin-left:-70px<br>margin-top:-40px</p></div>
+            </div>
+            <p class="note">负值必须等于自身宽高的一半，盒子尺寸一改就要重新算，所以不如 transform 灵活。</p>
+        </div>
+
+        <div class="panel">
+            <h2>③ 四边为 0 + margin:auto</h2>
+            <div class="stage">
+                <div class="card m3"><p>left/right/top/bottom:0<br>margin:auto</p></div>
+            </div>
+            <p class="note">四个方向的边偏移都占满，margin 设成 auto 后浏览器把剩下的空间平分，上下左右都居中。</p>
+        </div>
+
+        <div class="panel">
+            <h2>④ 只水平居中</h2>
+            <div class="stage">
+                <div class="card m4"><p>left:50%<br>margin-left:-70px</p></div>
+            </div>
+            <p class="note">只要水平居中的弹窗常用这一种，垂直方向交给 top 控制。</p>
+        </div>
+    </div>
+
+    <p class="note" style="margin-top: 15px;">注意：父容器必须写 position: relative，否则子元素会往上找参照，跑到视口左上角。学号：2636030220 张朝阳</p>
+</body>
+</html>

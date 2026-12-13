@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 相对定位 relative 练习：参照自身、不脱标、原位置保留、层级提升 -->
+    <meta charset="utf-8">
+    <title>相对定位 relative - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .box {
+            width: 200px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #fff;
+            background: #2f6fb5;
+            margin-bottom: 24px;
+        }
+        /* 相对定位：以自己原来所在的位置为原点，向右 60px、向下 20px */
+        .rel {
+            position: relative;
+            left: 60px;
+            top: 20px;
+            background: #d98634;
+        }
+        /* 原位置的占位范围：用虚线盒子标出来，方便看清"原来的坑还在" */
+        .placeholder {
+            width: 200px;
+            height: 80px;
+            border: 1px dashed #b9c0c8;
+            color: #8d949c;
+            font-size: 12px;
+            text-align: center;
+            line-height: 80px;
+            margin-bottom: 24px;
+        }
+        /* 第四个演示：相对定位的元素会盖住标准流元素（层级提升） */
+        .cover {
+            position: relative;
+            left: 40px;
+            top: -30px;
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <h1>相对定位 relative</h1>
+    <p class="note">定位模式写成 <code>position: relative</code>，再用 top / right / bottom / left 做边偏移。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 参照物是自己原来的位置</h2>
+        <p class="note">left: 60px 表示相对自己原来的左边缘向右移 60px，top: 20px 表示向下移动 20px；写 right 和 bottom 是往相反方向走。</p>
+        <div class="box rel">relative（left:60px top:20px）</div>
+        <div class="box">标准流的兄弟盒子</div>
+        <p class="note">可以看到橙色的盒子动了，但它下面那个蓝色盒子并没有跟着上移——说明原位置没有被释放。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 不脱标：原来的位置还占着</h2>
+        <p class="note">虚线框是原来占位的范围，盒子里原来的空间仍然保留，所以后面的内容不会补上来。</p>
+        <div class="placeholder">原来占的位置（空出来的坑）</div>
+        <div class="box" style="background: #8d949c;">下面的盒子按标准流排列</div>
+    </div>
+
+    <div class="panel">
+        <h2>3. 层级提升：会盖住标准流元素</h2>
+        <p class="note">相对定位的元素即使没写 z-index，也会压在没有定位的标准流元素上面，因为定位元素的层叠级别更高。</p>
+        <div class="box" style="margin-bottom: 0;">先写的标准流盒子</div>
+        <div class="box cover">后写的 relative 盒子（盖在上面）</div>
+    </div>
+
+    <div class="panel">
+        <h2>4. 相对定位最常见的用法</h2>
+        <p class="note">① 自己微调位置，不动别人的布局；② 给绝对定位的子元素当参照物（父相子绝）。absolute 练习里就用了这个套路。</p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

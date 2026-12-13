@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 固定定位 fixed 练习：参照浏览器视口，脱离标准流，滚动时位置不变 -->
+    <meta charset="utf-8">
+    <title>固定定位 fixed - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            line-height: 1.7;
+        }
+
+        /* ① 固定顶部导航：贴着视口上边缘，滚动时一直看得见 */
+        .top-bar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 56px;
+            background: #1f5fa8;
+            color: #fff;
+            z-index: 10;
+        }
+        .top-bar .inner {
+            width: 900px;
+            margin: 0 auto;
+            line-height: 56px;
+            font-size: 14px;
+        }
+        .top-bar strong { font-size: 16px; margin-right: 20px; }
+
+        /* ② 固定底部广告条：贴在视口下边缘 */
+        .bottom-bar {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 46px;
+            line-height: 46px;
+            text-align: center;
+            font-size: 13px;
+            color: #fff;
+            background: #d98634;
+            z-index: 10;
+        }
+
+        /* ③ 固定侧边按钮组 */
+        .side {
+            position: fixed;
+            right: 24px;
+            top: 45%;
+            z-index: 10;
+        }
+        .side a {
+            display: block;
+            width: 64px;
+            height: 44px;
+            line-height: 44px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #fff;
+            background: #1f8a5b;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        .side a:hover { background: #17724b; }
+
+        /* 主体内容要留出上下空间，否则会被固定的条挡住 */
+        .main {
+            width: 900px;
+            margin: 0 auto;
+            padding: 86px 0 70px;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 15px; margin: 22px 0 8px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .filler p { margin-bottom: 12px; font-size: 14px; color: #555; }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <!-- fixed：参照视口，不占标准流位置 -->
+    <div class="top-bar">
+        <div class="inner"><strong>后盾人 · 定位练习</strong>fixed 顶部导航：页面滚到哪都在这</div>
+    </div>
+
+    <div class="side">
+        <a href="#">咨询</a>
+        <a href="#">反馈</a>
+        <a href="#top">回顶</a>
+    </div>
+
+    <div class="main" id="top">
+        <h1>固定定位 fixed</h1>
+        <p class="note">写法：<code>position: fixed</code> + 边偏移。参照物是<strong>浏览器的可视窗口</strong>，不是某个祖先盒子。学号：2636030220</p>
+
+        <div class="panel">
+            <h2>三个特点</h2>
+            <p class="note">① 完全脱离标准流，不占位置；</p>
+            <p class="note">② 参照视口定位，和它被写在 HTML 的哪一层没有关系；</p>
+            <p class="note">③ 页面滚动时元素跟着视口走，看上去一动不动。</p>
+        </div>
+
+        <div class="panel">
+            <h2>练习要点</h2>
+            <p class="note">顶部导航固定以后，主体内容必须加 padding-top（这里写了 86px），否则第一行文字会被导航条盖住。底部固定的广告条同理，要给 body 留出底部空间。</p>
+            <p class="note">右侧绿色按钮组用 <code>top: 45%</code> 让它停在视口中部偏上的位置。</p>
+        </div>
+
+        <div class="filler">
+            <h2>下面是用来滚动的填充内容</h2>
+            <p>滚动页面时观察：蓝色导航条、橙色广告条、右侧的绿色按钮都不会动，只有这些段落文字在往上走。</p>
+            <p>手机端的「回顶」按钮、PC 站的吸底客服条、登录后的悬浮工具条，基本都是 fixed 做出来的。</p>
+            <p>如果 fixed 元素被某个祖先的 transform、filter 影响，它会改成参照那个祖先而不是视口，这是常见的坑。</p>
+            <p>第 1 段：定位模式一共五种，static、relative、absolute、fixed、sticky，每种都要配合边偏移使用。</p>
+            <p>第 2 段：fixed 一旦脱标，兄弟元素就会补位，所以页面结构要提前把位置留好。</p>
+            <p>第 3 段：在移动端，fixed 底部条要和 safe-area 配合，避免被 iPhone 的横条挡住。</p>
+            <p>第 4 段：固定定位的层级默认就比标准流高，需要调整顺序时再加 z-index。</p>
+            <p>第 5 段：写练习的时候建议给 fixed 盒子加半透明背景，方便观察它和内容的关系。</p>
+            <p>第 6 段：到这里滚到底部，可以看到橙色广告条始终贴在下面。</p>
+        </div>
+
+        <p class="note">学号：2636030220 张朝阳</p>
+    </div>
+
+    <!-- fixed：吸底条 -->
+    <div class="bottom-bar">固定底部条（fixed）· 学号 2636030220</div>
+</body>
+</html>

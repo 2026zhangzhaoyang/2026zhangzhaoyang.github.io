@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 位置偏移（边偏移）与盒子尺寸练习：top / right / bottom / left 的作用规律 -->
+    <meta charset="utf-8">
+    <title>位置偏移 box - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .stage {
+            position: relative;
+            height: 190px;
+            background: #eef3f9;
+            border: 1px dashed #a9bdd2;
+            margin-bottom: 12px;
+        }
+        .stage span {
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            font-size: 12px;
+            color: #7a8899;
+        }
+        .box {
+            position: absolute;
+            width: 150px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #fff;
+            background: #2f6fb5;
+        }
+
+        /* 演示一：top / left 定位，右上角用 right / top，左下角用 left / bottom */
+        .tl { left: 20px; top: 26px; }
+        .tr { right: 20px; top: 26px; background: #d98634; }
+        .bl { left: 20px; bottom: 20px; background: #1f8a5b; }
+        .br { right: 20px; bottom: 20px; background: #c0392b; }
+
+        /* 演示二：同时写 top 和 bottom，top 生效，bottom 被忽略 */
+        .both-tb { left: 20px; top: 26px; bottom: 20px; background: #5b6b7c; }
+
+        /* 演示三：不写 width，同时设置 left 和 right，盒子会被拉伸 */
+        .stretch {
+            left: 20px;
+            right: 20px;
+            top: 26px;
+            bottom: 20px;
+            width: auto;
+            height: auto;
+            background: #22608f;
+        }
+    </style>
+</head>
+<body>
+    <h1>位置偏移（边偏移）box</h1>
+    <p class="note">边偏移只对定位元素有效，分别是 top、right、bottom、left，取值可以是像素，也可以是百分比。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 四个方向各站一个角</h2>
+        <div class="stage">
+            <span>参照物：position: relative 的父容器</span>
+            <div class="box tl">left:20px top:26px</div>
+            <div class="box tr">right:20px top:26px</div>
+            <div class="box bl">left:20px bottom:20px</div>
+            <div class="box br">right:20px bottom:20px</div>
+        </div>
+        <p class="note">left 和 right 是水平方向，top 和 bottom 是垂直方向，写一对就够定位了。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. top 与 bottom 同时写：top 优先</h2>
+        <div class="stage">
+            <div class="box both-tb">top 和 bottom 都写了</div>
+        </div>
+        <p class="note">盒子的高度是定死的 64px，两个垂直边偏移冲突时，浏览器采用 top，bottom 直接被忽略。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 不写宽度时，left + right 会把盒子撑开</h2>
+        <div class="stage">
+            <div class="box stretch">left:20px right:20px 同时写，宽度自动拉伸</div>
+        </div>
+        <p class="note">这就是「绝对定位盒子宽高自适应」：没写 width 时，left 和 right 一起决定宽度；同理 top + bottom 决定高度。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 边偏移和 margin 的区别</h2>
+        <p class="note">margin 走的是盒模型，会挤动别的元素；边偏移只在定位之后起作用，只移动自己。所以「微调位置」用边偏移更安全。</p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

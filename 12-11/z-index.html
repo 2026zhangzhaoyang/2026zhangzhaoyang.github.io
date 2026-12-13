@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 纵向重叠与层叠顺序 z-index 练习：数值比较、同值后来居上、层叠上下文 -->
+    <meta charset="utf-8">
+    <title>纵向重叠 z-index - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 15px; margin: 16px 0 8px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .stage {
+            position: relative;
+            height: 200px;
+            background: #eef3f9;
+            border: 1px dashed #a9bdd2;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        /* 三个盒子故意叠在一起，只改 z-index */
+        .box {
+            position: absolute;
+            width: 160px;
+            height: 100px;
+            color: #fff;
+            font-size: 13px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .a { left: 20px;  top: 30px;  background: #c0392b; z-index: 1; }
+        .b { left: 90px;  top: 60px;  background: #1f8a5b; z-index: 3; }
+        .c { left: 160px; top: 90px;  background: #2f6fb5; z-index: 2; }
+        .cap { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #7a8899; }
+
+        /* 同一层级：都写 z-index: 1，后写的盖住先写的 */
+        .same { z-index: 1; }
+
+        /* 层叠上下文：父级 z-index 决定整组的上下关系 */
+        .ctx { position: absolute; width: 200px; height: 120px; background: #dbe6f3; border: 1px solid #a9bdd2; }
+        .ctx-1 { left: 20px; top: 30px; z-index: 2; }
+        .ctx-2 { left: 120px; top: 70px; z-index: 1; }
+        .ctx .inner {
+            position: absolute;
+            width: 120px;
+            height: 60px;
+            color: #fff;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 3px;
+        }
+        /* 子元素写很大的 z-index，也跳不出父级的层级 */
+        .ctx-1 .inner { left: 60px; top: 40px; background: #c0392b; z-index: 999; }
+        .ctx-2 .inner { left: -40px; top: 30px; background: #1f8a5b; z-index: 1; }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>纵向重叠与层叠顺序 z-index</h1>
+    <p class="note">定位元素脱离标准流后会互相重叠，谁在上面由 z-index 决定。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 数字大的压在上面</h2>
+        <div class="stage">
+            <div class="box a">红 z-index: 1</div>
+            <div class="box b">绿 z-index: 3</div>
+            <div class="box c">蓝 z-index: 2</div>
+            <span class="cap">已有的定位元素，按 z-index 排序：3 &gt; 2 &gt; 1</span>
+        </div>
+        <p class="note">z-index 只对定位元素（relative / absolute / fixed / sticky）和 flex 子项有效，写在没有定位的元素上是无效的。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 数值相同：后写的盖住先写的</h2>
+        <div class="stage">
+            <div class="box a same">先写的（z-index: 1）</div>
+            <div class="box b same" style="left: 120px; top: 70px;">后写的（z-index: 1）</div>
+        </div>
+        <p class="note">都没写 z-index、或者数值一样时，比较结构顺序：后来居上。所以改层级优先改 z-index，不要靠调 HTML 顺序。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 层叠上下文：子元素跳不出父级</h2>
+        <div class="stage">
+            <div class="ctx ctx-1">
+                <div class="inner">子元素 z-index: 999</div>
+            </div>
+            <div class="ctx ctx-2">
+                <div class="inner">子元素 z-index: 1</div>
+            </div>
+        </div>
+        <p class="note">左边这个父级 z-index: 2，右边父级 z-index: 1。左边子元素虽然写了 999，也只能压在右边父级的上面，跳不出去——因为父级一写 z-index 就形成了<strong>层叠上下文</strong>。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 常见的层叠顺序（从下到上）</h2>
+        <p class="note">背景和边框 → 负 z-index 的定位元素 → 块级盒子 → 浮动盒子 → 行内盒子 → z-index: 0 / auto 的定位元素 → 正 z-index 的定位元素。</p>
+        <p class="note">所以定位元素默认就压住普通文字和图片，需要让某块内容在最上面时，直接给一个较大的 z-index：<code>z-index: 999</code>。</p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

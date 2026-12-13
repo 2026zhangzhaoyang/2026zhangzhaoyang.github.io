@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 粘性定位 sticky 练习：吸顶标题、必须写边偏移、父级高度限制、不脱标 -->
+    <meta charset="utf-8">
+    <title>粘性定位 sticky - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            line-height: 1.7;
+        }
+        .head {
+            padding: 24px 0 10px;
+            width: 900px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        .note { color: #666; font-size: 13px; }
+        .wrap { width: 900px; margin: 0 auto 30px; }
+
+        /* 每个分组：高度够高，sticky 才有效果 */
+        .group {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: visible;
+        }
+
+        /* 粘性标题：先按标准流排列，滚动到 top: 0 时粘在视口顶部 */
+        .group h2 {
+            position: sticky;
+            top: 0;
+            height: 44px;
+            line-height: 44px;
+            padding-left: 14px;
+            font-size: 15px;
+            color: #fff;
+            background: #1f5fa8;
+            border-radius: 6px 6px 0 0;
+        }
+        /* 二级粘性标题：写 top: 44px，就会粘在第一个标题下面，形成两层吸顶 */
+        .group h3 {
+            position: sticky;
+            top: 44px;
+            height: 38px;
+            line-height: 38px;
+            padding-left: 14px;
+            font-size: 14px;
+            color: #1f5fa8;
+            background: #e8f0fa;
+            border-bottom: 1px solid #cfe0f2;
+        }
+
+        .group p {
+            padding: 8px 14px;
+            font-size: 13px;
+            color: #4c5966;
+        }
+        .hr { height: 1px; background: #eef1f5; margin: 6px 14px; }
+
+        /* 反例：父级 overflow: hidden 时 sticky 会失效 */
+        .bad {
+            overflow: hidden;
+            background: #fdf3e7;
+            border: 1px solid #eed3b0;
+            border-radius: 6px;
+            margin-top: 16px;
+        }
+        .bad h2 {
+            position: sticky;
+            top: 0;
+            height: 44px;
+            line-height: 44px;
+            padding-left: 14px;
+            font-size: 14px;
+            color: #fff;
+            background: #d98634;
+        }
+        .bad p { padding: 6px 14px; font-size: 13px; color: #7a5a33; }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="head">
+        <h1>粘性定位 sticky</h1>
+        <p class="note">写法：<code>position: sticky</code> + <code>top</code> 之类的边偏移。<strong>必须写边偏移</strong>，否则和 relative 没区别。学号：2636030220</p>
+    </div>
+
+    <div class="wrap">
+        <div class="group">
+            <h2>第一章 · HTML 基础</h2>
+            <p>滚动页面，标题会先正常往上走，碰到视口顶部就停住不动，看起来像被「粘」住了。</p>
+            <h3>1.1 标签与语义</h3>
+            <p>语义标签让结构更清楚：header、nav、main、article、section、aside、footer。</p>
+            <p>div 是没有语义的通用容器，只在语义标签表达不了的时候用。</p>
+            <p>表格 table 用来展示数据，不要拿来排版。</p>
+            <div class="hr"></div>
+            <p>填充内容 1：sticky 的元素仍然在标准流里，占的位置不会被别的元素抢走。</p>
+            <p>填充内容 2：只有滚动到指定的阈值后，它才表现得像 fixed。</p>
+            <p>填充内容 3：父容器高度决定了它能「粘」多久，滚出父容器范围它就跟着走了。</p>
+            <p>填充内容 4：所以做吸顶导航时，父级一般是整个页面主体，而不是一个小盒子。</p>
+        </div>
+
+        <div class="group">
+            <h2>第二章 · CSS 基础</h2>
+            <p>第二个分组，同样写了 position: sticky; top: 0。第一个标题滚走以后，它接上去继续吸顶。</p>
+            <h3>2.1 盒模型</h3>
+            <p>盒模型从里到外是 content、padding、border、margin，box-sizing: border-box 让宽高包含内边距和边框。</p>
+            <p>margin 相邻会合并，padding 不会。</p>
+            <div class="hr"></div>
+            <p>填充内容 5：二级标题写了 top: 44px，所以它粘在第一个标题的下面，两个标题一起吸顶。</p>
+            <p>填充内容 6：这种「分组标题 + 二级标题」的吸顶效果，通讯录、菜单、订单列表里很常见。</p>
+            <p>填充内容 7：想让吸顶有过渡，可以配合 transition 改背景色或阴影。</p>
+        </div>
+
+        <div class="group">
+            <h2>第三章 · 定位</h2>
+            <p>第三个分组。sticky 可以理解成 relative 和 fixed 的结合体：没到阈值时像 relative，到了阈值像 fixed。</p>
+            <h3>3.1 五种定位模式</h3>
+            <p>static 默认值、relative 相对定位、absolute 绝对定位、fixed 固定定位、sticky 粘性定位。</p>
+            <div class="hr"></div>
+            <p>填充内容 8：sticky 的兼容性已经很好，但要注意父级不能有 overflow: hidden。</p>
+            <p>填充内容 9：sticky 也不能和 float 一起用。</p>
+        </div>
+
+        <div class="bad">
+            <h2>反例：父级写了 overflow: hidden，sticky 失效</h2>
+            <p>这个橙色标题也是 position: sticky; top: 0，但它的父容器写了 overflow: hidden，滚动时它不会粘住，直接滚走。</p>
+            <p>原因：overflow 不是 visible 时，父级会变成新的滚动容器，sticky 找的参照变了。</p>
+            <p>填充内容 A：排查 sticky 不生效，先看父级有没有 overflow、transform、filter。</p>
+            <p>填充内容 B：再看有没有写 top / bottom 这些边偏移。</p>
+            <p>填充内容 C：最后看父级高度是不是够支撑滚动距离。</p>
+            <p>填充内容 D：三条都满足，sticky 一定生效。</p>
+        </div>
+
+        <p class="note" style="margin-top: 16px;">学号：2636030220 张朝阳</p>
+    </div>
+</body>
+</html>
