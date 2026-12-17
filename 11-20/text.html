@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 文本控制练习：颜色体系、字体族、字号、字重、行高、对齐、缩进、装饰、空白、溢出省略 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,文本,text,color,颜色体系,rgba,hsl,2636030220">
+    <meta name="description" content="CSS 文本控制练习，学号 2636030220">
+    <title>文本控制 text - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 14px; }
+        .col { flex: 1 1 200px; }
+        .label { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+        /* ===== 1. 颜色体系 ===== */
+        .color-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .color-item {
+            width: 150px;
+            padding: 10px;
+            border: 1px solid #e3e7ec;
+            border-radius: 6px;
+            background: #fff;
+        }
+        .color-item strong { display: block; font-size: 20px; line-height: 1.4; }
+        .color-item span { font-size: 12px; color: #64748b; }
+        /* 同一个蓝色，六种写法 */
+        .k-keyword { color: steelblue; }
+        .k-hex { color: #2f6fb5; }
+        .k-rgb { color: rgb(47 111 181); }
+        .k-rgba { color: rgba(47, 111, 181, .45); }
+        .k-hsl { color: hsl(210 65% 45%); }
+        .k-hsla { color: hsla(210 65% 45% / .45); }
+        .k-current { color: #2f6fb5; }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 1px solid currentColor;   /* 边框跟着 color 走 */
+            border-radius: 4px;
+            color: #c0392b;
+            background: rgba(192, 57, 43, .08);
+            font-size: 13px;
+        }
+
+        /* ===== 2. 字体族 ===== */
+        .f-sans { font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; }
+        .f-serif { font-family: "SimSun", "Songti SC", Georgia, serif; }
+        .f-mono { font-family: Consolas, "Courier New", monospace; }
+        .font-demo { font-size: 15px; }
+
+        /* ===== 3. 字号 ===== */
+        .s-px { font-size: 12px; }
+        .s-em { font-size: 1.25em; }      /* 相对父元素字号 */
+        .s-rem { font-size: 1.5rem; }     /* 相对根元素（html）字号 */
+        .s-percent { font-size: 120%; }
+        .s-vw { font-size: 2.5vw; }
+        .size-item {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e3e7ec;
+        }
+        .size-item:last-child { border-bottom: 0; }
+        .size-item .sample { width: 220px; flex: none; }
+        .size-item .label { margin: 0; }
+
+        /* ===== 4. 字重与字形 ===== */
+        .w-300 { font-weight: 300; }
+        .w-400 { font-weight: 400; }
+        .w-700 { font-weight: 700; }
+        .w-900 { font-weight: 900; }
+        .i-italic { font-style: italic; }
+        .i-oblique { font-style: oblique 12deg; }
+
+        /* ===== 5. 对齐 ===== */
+        .align-box {
+            border: 1px dashed #a9bdd2;
+            border-radius: 6px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .ta-left { text-align: left; }
+        .ta-center { text-align: center; }
+        .ta-right { text-align: right; }
+        .ta-justify { text-align: justify; text-align-last: left; }
+
+        /* ===== 6. 行高 ===== */
+        .lh-box {
+            width: 100%;
+            border-left: 3px solid #2f6fb5;
+            padding-left: 10px;
+            background: #f8fafc;
+            font-size: 13px;
+        }
+        .lh-1 { line-height: 1; }
+        .lh-15 { line-height: 1.5; }
+        .lh-2 { line-height: 2; }
+        .lh-px { line-height: 26px; }
+
+        /* ===== 7. 首行缩进 ===== */
+        .indent {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #334155;
+        }
+        .indent-normal { text-indent: 2em; }
+        .indent-negative {
+            text-indent: -2em;
+            padding-left: 2em;   /* 负缩进必须配左内边距，否则首行会跑到盒子外 */
+        }
+
+        /* ===== 8. 文本装饰 ===== */
+        .deco { font-size: 15px; }
+        .d-underline { text-decoration: underline; }
+        .d-through { text-decoration: line-through; }
+        .d-overline { text-decoration: overline; }
+        .d-wavy {
+            text-decoration: underline wavy #c0392b 2px;
+            text-underline-offset: 4px;
+        }
+        .d-none { text-decoration: none; color: #1f5fa8; }
+
+        /* ===== 9. 大小写与字间距 ===== */
+        .t-upper { text-transform: uppercase; }
+        .t-lower { text-transform: lowercase; }
+        .t-cap { text-transform: capitalize; }
+        .ls-wide { letter-spacing: .15em; }
+        .ls-tight { letter-spacing: -.03em; }
+        .ws-wide { word-spacing: .8em; }
+
+        /* ===== 10. 空白处理 ===== */
+        .ws-box {
+            width: 320px;
+            height: 96px;
+            overflow: auto;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            background: #f8fafc;
+            font-size: 12px;
+            padding: 8px;
+        }
+        .ws-normal { white-space: normal; }
+        .ws-nowrap { white-space: nowrap; }
+        .ws-pre { white-space: pre; }
+        .ws-pre-wrap { white-space: pre-wrap; }
+        .ws-pre-line { white-space: pre-line; }
+
+        /* ===== 11. 溢出与省略 ===== */
+        .ellipsis {
+            width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+            background: #fff;
+        }
+        .clamp {
+            width: 300px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 20px;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            /* 底部不留内边距：留了的话第 3 行的字顶会在截断处露出来 */
+            padding: 8px 10px 0;
+        }
+        .break-all {
+            width: 240px;
+            word-break: break-all;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+        .break-word {
+            width: 240px;
+            overflow-wrap: break-word;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        /* ===== 12. 垂直对齐 ===== */
+        .va-line {
+            border-bottom: 1px solid #cbd5e1;
+            padding: 12px 0;
+            font-size: 14px;
+        }
+        .va-mark {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #2f6fb5;
+            color: #fff;
+            font-size: 12px;
+            text-align: center;
+            line-height: 40px;
+            border-radius: 4px;
+            margin: 0 6px;
+        }
+        .va-baseline { vertical-align: baseline; }
+        .va-top { vertical-align: top; }
+        .va-middle { vertical-align: middle; }
+        .va-bottom { vertical-align: bottom; }
+
+        /* ===== 13. 综合排版 ===== */
+        .article {
+            max-width: 560px;
+            font-size: 14px;
+            line-height: 1.9;
+            color: #334155;
+        }
+        .article h3 {
+            font-size: 18px;
+            color: hsl(210 65% 35%);
+            margin-bottom: 8px;
+            letter-spacing: .02em;
+        }
+        .article .meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            letter-spacing: .04em;
+        }
+        .article p { text-indent: 2em; margin-bottom: 8px; }
+        .article .keyword { color: rgba(192, 57, 43, .9); font-weight: 700; }
+        .article .footnote {
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 8px;
+            margin-top: 12px;
+            text-indent: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>文本控制 text</h1>
+    <p class="note">颜色、字体、字号、行高、对齐、缩进、装饰、空白与溢出。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 文本颜色与颜色体系</h2>
+        <p class="note">color 控制文字颜色，是<strong>继承属性</strong>：给父元素设置后，子元素没单独设置就跟着用。同一个蓝色可以用六种体系表达。</p>
+        <div class="color-list">
+            <div class="color-item"><strong class="k-keyword">文字</strong><span>steelblue（关键字）</span></div>
+            <div class="color-item"><strong class="k-hex">文字</strong><span>#2f6fb5（HEX）</span></div>
+            <div class="color-item"><strong class="k-rgb">文字</strong><span>rgb(47 111 181)</span></div>
+            <div class="color-item"><strong class="k-rgba">文字</strong><span>rgba(47,111,181,.45)</span></div>
+            <div class="color-item"><strong class="k-hsl">文字</strong><span>hsl(210 65% 45%)</span></div>
+            <div class="color-item"><strong class="k-hsla">文字</strong><span>hsla(210 65% 45% / .45)</span></div>
+        </div>
+        <p class="note" style="margin-top:8px;">
+            ① HEX 是 RGB 的十六进制写法，<code>#2f6fb5</code> 等于 rgb(47,111,181)。<br>
+            ② rgba / hsla 的最后一个参数是 Alpha 透明度，0 全透明、1 不透明。文字用半透明会露出背景色，实际效果随背景变化，不能当作固定颜色。<br>
+            ③ hsl 的三个参数是色相（0–360°）、饱和度、亮度，改色相就能得到同一明度的其他颜色，配色时比 HEX 直观。<br>
+            ④ 现代写法允许用空格分隔、用斜杠写透明度：<code>rgb(47 111 181 / 45%)</code>、<code>hsl(210 65% 45% / .45)</code>。
+        </p>
+        <p class="note" style="margin-top:8px;">还有两个特殊值：<code>transparent</code>（全透明）和 <code>currentColor</code>（取当前元素的 color 值）。下面这个标签的边框没有单独写颜色，用的是 currentColor：</p>
+        <p style="margin-top:6px;"><span class="tag">currentColor 边框</span> <span class="note">改 color，边框和文字一起变。</span></p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 字体族 font-family</h2>
+        <div class="font-demo f-sans">无衬线：Microsoft YaHei / PingFang SC / sans-serif，屏幕阅读最常用。</div>
+        <div class="font-demo f-serif">衬线：SimSun / Songti SC / Georgia / serif，长文排版更有书卷气。</div>
+        <div class="font-demo f-mono">等宽：Consolas / Courier New / monospace，代码对齐靠它。</div>
+        <p class="note" style="margin-top:8px;">字体名用逗号分隔，按顺序回退，最后一个一定写通用族（serif / sans-serif / monospace），保证总有字体可用。中文名建议加引号，英文名里有空格也必须加引号。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 字号 font-size</h2>
+        <div class="size-item"><span class="s-px sample">12px 固定字号</span><span class="label">px：绝对单位，不随浏览器设置变化</span></div>
+        <div class="size-item"><span class="s-em sample">1.25em</span><span class="label">em：相对父元素字号，父级 14px 时等于 17.5px，会层层放大</span></div>
+        <div class="size-item"><span class="s-rem sample">1.5rem</span><span class="label">rem：始终相对 html 根字号，根元素 16px 时等于 24px</span></div>
+        <div class="size-item"><span class="s-percent sample">120%</span><span class="label">百分比：相对父元素字号计算</span></div>
+        <div class="size-item"><span class="s-vw sample">2.5vw</span><span class="label">vw：相对视口宽度，拖动窗口大小看变化</span></div>
+        <p class="note" style="margin-top:8px;">浏览器默认字号 16px。做移动端适配常用 rem + 动态根字号；嵌套组件里用 em 要小心累乘。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 字重与字形</h2>
+        <div class="row">
+            <div class="col"><p class="w-300">font-weight: 300 细体</p><p class="label">数值 100–900</p></div>
+            <div class="col"><p class="w-400">font-weight: 400 常规</p><p class="label">等于 normal</p></div>
+            <div class="col"><p class="w-700">font-weight: 700 加粗</p><p class="label">等于 bold</p></div>
+            <div class="col"><p class="w-900">font-weight: 900 特粗</p><p class="label">字体缺字重时会取最接近的</p></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+            <div class="col"><p class="i-italic">font-style: italic 斜体</p><p class="label">优先使用字体的真斜体</p></div>
+            <div class="col"><p class="i-oblique">font-style: oblique 12deg</p><p class="label">没有真斜体时强制倾斜</p></div>
+        </div>
+        <p class="note" style="margin-top:8px;">中文字体通常没有独立斜体，浏览器会做机械倾斜，正文里少用；<code>&lt;b&gt;</code>、<code>&lt;strong&gt;</code>、<code>&lt;em&gt;</code> 都有默认样式，重置时记得一起处理。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. 对齐 text-align</h2>
+        <div class="align-box ta-left">left：左对齐（默认，中文正文最常用）</div>
+        <div class="align-box ta-center">center：居中对齐，适合标题、按钮文案</div>
+        <div class="align-box ta-right">right：右对齐，适合金额、日期</div>
+        <div class="align-box ta-justify" style="width:480px;">justify：两端对齐，左右边缘都贴齐，最后一行按 text-align-last 处理。这一段故意写长一点，方便看出字与字之间被拉开的效果，报纸和书籍排版常用。</div>
+        <p class="note">text-align 作用在<strong>块级容器</strong>上，影响里面的行内内容（文字、图片、行内块），不能直接给行内元素用。justify 在纯中文里容易拉出很大的字间距，一般配合 <code>text-align-last: left</code> 使用。</p>
+    </div>
+
+    <div class="panel">
+        <h2>6. 行高 line-height</h2>
+        <div class="row">
+            <div class="col">
+                <div class="lh-box lh-1">line-height: 1<br>第二行紧贴第一行，中文会显得拥挤。</div>
+                <p class="label">1：行高等于字号</p>
+            </div>
+            <div class="col">
+                <div class="lh-box lh-15">line-height: 1.5<br>正文比较舒服的默认值。</div>
+                <p class="label">1.5：无单位，按自身字号算</p>
+            </div>
+            <div class="col">
+                <div class="lh-box lh-2">line-height: 2<br>宽松，适合散文、说明文字。</div>
+                <p class="label">2：行距明显变大</p>
+            </div>
+            <div class="col">
+                <div class="lh-box lh-px">line-height: 26px<br>固定像素，子元素字号变了行高不变。</div>
+                <p class="label">px：绝对值，不随字号缩放</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:8px;">推荐写无单位数字：它会被子元素按自己的 font-size 重新计算；写 px 或百分比则会先算成固定值再继承，子元素字号变大时容易压字。</p>
+    </div>
+
+    <div class="panel">
+        <h2>7. 首行缩进 text-indent</h2>
+        <p class="indent indent-normal">这是首行缩进两字符的段落。text-indent 只影响<strong>块级元素的第一行</strong>，中文排版常用 2em，正好两个字，字号变化时缩进也跟着变。它不影响后续行，也不影响行内元素。</p>
+        <p class="indent indent-negative" style="margin-top:10px;">这是悬挂缩进：text-indent 取负值，再给容器加同样宽度的左内边距，首行顶出去，其余行缩进。常用于词条、参考文献、对话体排版。</p>
+        <p class="note" style="margin-top:8px;">百分比缩进按包含块宽度计算，不是按字号，中文缩进建议用 em。</p>
+    </div>
+
+    <div class="panel">
+        <h2>8. 文本装饰 text-decoration</h2>
+        <div class="row">
+            <div class="col"><p class="deco d-underline">underline 下划线</p><p class="label">链接默认样式</p></div>
+            <div class="col"><p class="deco d-through">line-through 删除线</p><p class="label">原价、已失效</p></div>
+            <div class="col"><p class="deco d-overline">overline 上划线</p><p class="label">较少用</p></div>
+            <div class="col"><p class="deco d-wavy">wavy 波浪线 + 偏移</p><p class="label">underline wavy 颜色 粗细</p></div>
+            <div class="col"><p class="deco"><a class="d-none" href="javascript:;">去掉下划线的链接</a></p><p class="label">text-decoration: none</p></div>
+        </div>
+        <p class="note" style="margin-top:8px;">装饰线是画在文字上的，不占布局；<code>text-decoration</code> 不能继承给子元素单独取消（子元素写 none 也去不掉父级的线），需要时把线放在内层元素上。下划线可以用 <code>text-underline-offset</code> 调距离。</p>
+    </div>
+
+    <div class="panel">
+        <h2>9. 大小写与字间距</h2>
+        <div class="row">
+            <div class="col"><p class="t-upper">css text transform</p><p class="label">text-transform: uppercase</p></div>
+            <div class="col"><p class="t-lower">CSS TEXT TRANSFORM</p><p class="label">lowercase</p></div>
+            <div class="col"><p class="t-cap">css text transform</p><p class="label">capitalize：每个单词首字母大写</p></div>
+        </div>
+        <p class="ls-wide" style="margin-top:12px;">letter-spacing: .15em 标题拉开字距更有呼吸感</p>
+        <p class="ls-tight">letter-spacing: -.03em 大字号标题收紧一点更紧凑</p>
+        <p class="ws-wide">word spacing only affects spaces between english words, not chinese characters.</p>
+        <p class="note" style="margin-top:8px;">text-transform 只改变显示效果，DOM 里的原始文本不变；letter-spacing 加在最后一个字后面会多出一段空白，居中对齐时会略微偏左，做按钮时可以补一个负 margin 抵消。</p>
+    </div>
+
+    <div class="panel">
+        <h2>10. 空白处理 white-space</h2>
+        <div class="row">
+            <div class="col">
+                <div class="ws-box ws-normal">第一行    这里有四个空格
+第二行本来要换行</div>
+                <p class="label">normal（默认）</p>
+            </div>
+            <div class="col">
+                <div class="ws-box ws-nowrap">第一行    这里有四个空格
+第二行本来要换行</div>
+                <p class="label">nowrap</p>
+            </div>
+            <div class="col">
+                <div class="ws-box ws-pre">第一行    这里有四个空格
+第二行本来要换行</div>
+                <p class="label">pre</p>
+            </div>
+            <div class="col">
+                <div class="ws-box ws-pre-wrap">第一行    这里有四个空格
+第二行本来要换行</div>
+                <p class="label">pre-wrap</p>
+            </div>
+            <div class="col">
+                <div class="ws-box ws-pre-line">第一行    这里有四个空格
+第二行本来要换行</div>
+                <p class="label">pre-line</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:8px;">这五段用的源代码完全一样（中间有换行和多个空格），只是 white-space 不同，显示结果就不同。展示用户输入的换行用 pre-wrap 最安全。</p>
+    </div>
+
+    <div class="panel">
+        <h2>11. 溢出与省略号</h2>
+        <p class="note">单行省略：宽度 + 不折行 + 溢出隐藏 + text-overflow，四个条件缺一不可。</p>
+        <div class="ellipsis">这是一段很长很长很长的文字，用来演示单行溢出时自动出现的省略号效果</div>
+        <p class="note" style="margin-top:12px;">多行省略：-webkit-box + 行数限制，超出两行就截断。</p>
+        <div class="clamp">这是一段很长很长很长的文字，用来演示多行文本的省略效果。超过两行以后，浏览器会在第二行末尾加上省略号，剩下的内容被隐藏起来，不需要JS计算高度。</div>
+        <p class="note" style="margin-top:12px;">长单词 / 长链接不折行时，用 word-break 或 overflow-wrap 强制断开：</p>
+        <div class="row" style="margin-top:6px;">
+            <div class="col">
+                <div class="break-all">https://gitee.com/zhang-chaoyang-2602/front/tree/master/12-04</div>
+                <p class="label">word-break: break-all（任意位置断）</p>
+            </div>
+            <div class="col">
+                <div class="break-word">https://gitee.com/zhang-chaoyang-2602/front/tree/master/12-04</div>
+                <p class="label">overflow-wrap: break-word（整词放不下才断）</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>12. 垂直对齐 vertical-align</h2>
+        <div class="va-line">文字 baseline<span class="va-mark va-baseline">base</span>基线对齐</div>
+        <div class="va-line">文字 top<span class="va-mark va-top">top</span>顶部对齐</div>
+        <div class="va-line">文字 middle<span class="va-mark va-middle">mid</span>中线对齐</div>
+        <div class="va-line">文字 bottom<span class="va-mark va-bottom">bot</span>底部对齐</div>
+        <p class="note">vertical-align 只对行内元素、行内块元素和表格单元格有效，块级元素写它没用。图标和文字对齐最常用 <code>middle</code>，但视觉上往往还要再微调 1–2px。</p>
+    </div>
+
+    <div class="panel">
+        <h2>13. 综合排版</h2>
+        <div class="article">
+            <h3>CSS 文本控制的层次</h3>
+            <p class="meta">2026-11-20 · 前端基础 · 学号 2636030220</p>
+            <p>排版先从<span class="keyword">颜色</span>开始：正文用深灰而不是纯黑，背景用浅灰而不是纯白，对比度足够但不刺眼。标题可以用 hsl 调出同一色相下更深的颜色，保证整套配色统一。</p>
+            <p>其次是节奏：字号决定层次，行高决定呼吸感，字间距决定气质。正文 1.6–1.9 的行高，配上两字符的首行缩进，就是最稳妥的中文长文排版。</p>
+            <p class="footnote">注：正文颜色与背景的对比度建议不低于 4.5:1，浅灰字配白底在投影仪上几乎看不清。</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>14. 书写注意</h2>
+        <p class="note">
+            ① color 会被继承，但 <code>a</code> 标签有浏览器默认颜色，必须单独设置。<br>
+            ② 半透明文字（rgba/hsla）的可读性取决于背景，正文不要用。<br>
+            ③ 行高优先写无单位数字，避免子元素字号变化后压字。<br>
+            ④ text-align 只影响行内内容，块级盒子的居中要用 margin 或 flex。<br>
+            ⑤ 单行省略的四个条件缺一不可，多行省略依赖 -webkit- 前缀，但主流浏览器都支持。<br>
+            ⑥ 中文排版别用 justify 硬撑，容易拉出难看的字距。
+        </p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>
