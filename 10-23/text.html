@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>文本语义标签练习 · text.html</title>
+<meta name="description" content="HTML 文本类语义标签逐条练习：写一个、看一个、观察一个" />
+<style>
+  /* ===== 基础变量与重置 ===== */
+  :root {
+    --ink: #23292f;
+    --ink-2: #4a5563;
+    --muted: #7b8698;
+    --line: #e4e2dc;
+    --brand: #c2410c;
+    --brand-soft: #fff3e8;
+    --paper: #fbf9f5;
+    --card: #ffffff;
+    --code-bg: #22282f;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #ffeee0 0%, rgba(255, 238, 224, 0) 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部导航（吸顶用 sticky，不用 fixed） ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(251, 249, 245, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 5px rgba(194, 65, 12, 0.12);
+  }
+
+  .topnav {
+    display: flex;
+    gap: 18px;
+    font-size: 14px;
+  }
+
+  .topnav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .topnav a:hover { color: var(--brand); border-bottom-color: var(--brand); }
+
+  /* ===== 页面主容器 ===== */
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  .page-head h1 {
+    margin: 0 0 10px;
+    font-size: 34px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .page-head .lead {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 16px;
+    max-width: 46em;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  /* ===== 目录 ===== */
+  .toc {
+    margin: 34px 0 8px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .toc-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14.5px;
+  }
+
+  .toc-list a {
+    display: block;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 2px 0;
+  }
+
+  .toc-list a::before {
+    content: "→";
+    color: var(--brand);
+    margin-right: 6px;
+    font-size: 12px;
+  }
+
+  .toc-list a:hover { color: var(--brand); }
+
+  /* ===== 分区标题 ===== */
+  .sec {
+    margin: 56px 0 6px;
+    font-size: 22px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .sec .num {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  .sec-note {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ===== 单个标签练习卡 ===== */
+  .demo {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px 18px;
+    box-shadow: 0 1px 2px rgba(35, 41, 47, 0.04);
+  }
+
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tag {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: #fff;
+    background: var(--brand);
+    border-radius: 6px;
+    padding: 1px 9px;
+    white-space: nowrap;
+  }
+
+  .demo-title {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .demo-desc {
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  /* 源码块 */
+  pre.src {
+    margin: 0 0 14px;
+    padding: 13px 16px;
+    background: var(--code-bg);
+    color: #dfe6ee;
+    border-radius: 9px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    tab-size: 2;
+  }
+
+  pre.src code { font-family: inherit; }
+
+  /* 渲染效果区 */
+  .demo-body {
+    position: relative;
+    padding: 16px 18px;
+    border: 1px dashed #d3d9e2;
+    border-radius: 9px;
+    background: #fcfcfe;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+
+  .body-label {
+    position: absolute;
+    top: -9px;
+    left: 14px;
+    padding: 0 7px;
+    background: #fff;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* 观察说明 */
+  .obs {
+    margin: 14px 0 0;
+    padding: 11px 15px;
+    background: var(--brand-soft);
+    border-left: 3px solid #f08c3a;
+    border-radius: 0 8px 8px 0;
+    color: #6f4522;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .obs b { color: #b45309; }
+
+  /* 标签之间的横线 */
+  hr.divider {
+    border: 0;
+    height: 1px;
+    margin: 20px 0;
+    background: linear-gradient(90deg, rgba(228, 226, 220, 0) 0%, #dcd8d0 12%, #dcd8d0 88%, rgba(228, 226, 220, 0) 100%);
+  }
+
+  /* 效果区里的默认样式还原（浏览器默认字号在卡片里偏大，按比例收一点） */
+  .demo-body h1 { font-size: 30px; }
+  .demo-body h2 { font-size: 26px; }
+  .demo-body h3 { font-size: 22px; }
+  .demo-body h4 { font-size: 19px; }
+  .demo-body h5 { font-size: 17px; }
+  .demo-body h6 { font-size: 15.5px; }
+  .demo-body h1, .demo-body h2, .demo-body h3,
+  .demo-body h4, .demo-body h5, .demo-body h6 {
+    margin: 6px 0;
+    line-height: 1.4;
+  }
+  .demo-body p { margin: 6px 0; }
+  .demo-body blockquote {
+    margin: 8px 0;
+    padding: 6px 16px;
+    border-left: 4px solid #cfd8e3;
+    color: var(--ink-2);
+    background: rgba(207, 216, 227, 0.14);
+  }
+  .demo-body pre {
+    margin: 8px 0;
+    padding: 10px 14px;
+    background: #eef1f5;
+    border-radius: 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .demo-body code,
+  .demo-body kbd,
+  .demo-body samp,
+  .demo-body var {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+  }
+  .demo-body kbd {
+    padding: 1px 6px;
+    border: 1px solid #c4ccd8;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #f7f9fc;
+  }
+  .demo-body var { font-style: italic; color: #9a3412; }
+  .demo-body mark { background: #fde68a; color: #4b3415; padding: 0 3px; }
+  .demo-body abbr { text-decoration: underline dotted #9aa4b2; cursor: help; }
+  .demo-body address { font-style: italic; }
+  .demo-body cite { font-style: italic; }
+  .demo-body q { quotes: "「" "」"; }
+  .demo-body dl { margin: 6px 0; }
+  .demo-body dt { font-weight: 700; }
+  .demo-body dd { margin: 0 0 6px 32px; color: var(--ink-2); }
+  .demo-body ul,
+  .demo-body ol { margin: 6px 0; padding-left: 26px; }
+  .demo-body figure {
+    margin: 10px 0;
+    padding: 14px;
+    background: #f6f2ec;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .demo-body figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .demo-body details {
+    margin: 8px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  .demo-body summary { cursor: pointer; font-weight: 600; }
+  .demo-body ruby rt { font-size: 11px; color: var(--brand); }
+
+  /* 结构分区示意 */
+  .mini {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .mini > div {
+    border: 1px solid #d8dee8;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #fff;
+  }
+
+  .mini-main {
+    display: grid;
+    gap: 8px;
+  }
+
+  .mini-row {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 8px;
+  }
+
+  .mini-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  /* ===== 页脚 ===== */
+  .page-foot {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13.5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .page-foot a { color: var(--brand); text-decoration: none; }
+  .page-foot a:hover { text-decoration: underline; }
+
+  @media (max-width: 720px) {
+    .topnav { display: none; }
+    .wrap { padding: 32px 16px 64px; }
+    .page-head h1 { font-size: 26px; }
+    .mini { grid-template-columns: 1fr; }
+    .mini-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand"><span class="brand-dot"></span><span>10-23 · 前端作业</span></span>
+    <nav class="topnav">
+      <a href="text.html">text.html</a>
+      <a href="image-a.html">image-a.html</a>
+      <a href="#top">回到顶部</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="page-head">
+    <h1>文本语义标签，写一个 · 看一个 · 观察一个</h1>
+    <p class="lead">照着讲义把 HTML 里和「文本」有关的语义标签全部手写了一遍。每个标签固定三段：先写源码，再看浏览器渲染出来的样子，最后记录自己观察到的默认表现和该在什么场景用它。标签之间用横线隔开。</p>
+    <div class="meta-row">
+      <span class="chip">文件：10-23/text.html</span>
+      <span class="chip">运行：python -m http.server 8080</span>
+      <span class="chip">配套页面：image-a.html</span>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="本页目录">
+    <span class="toc-title">本页目录</span>
+    <ul class="toc-list">
+      <li><a href="#sec-1">标题与段落</a></li>
+      <li><a href="#sec-2">强调与语气</a></li>
+      <li><a href="#sec-3">增删与注音</a></li>
+      <li><a href="#sec-4">引用与出处</a></li>
+      <li><a href="#sec-5">代码与技术文本</a></li>
+      <li><a href="#sec-6">列表</a></li>
+      <li><a href="#sec-7">图文与折叠</a></li>
+      <li><a href="#sec-8">页面结构分区</a></li>
+      <li><a href="#sec-9">其他文本容器</a></li>
+    </ul>
+  </nav>
+
+  <!-- ==================== 01 标题与段落 ==================== -->
+  <h2 class="sec" id="sec-1"><span class="num">01</span>标题与段落</h2>
+  <p class="sec-note">页面骨架最先用到的几个标签，决定内容层级和阅读节奏。</p>
+
+  <article class="demo" id="demo-h1">
+    <div class="demo-head">
+      <code class="tag">&lt;h1&gt; ~ &lt;h6&gt;</code>
+      <span class="demo-title">六级标题</span>
+      <span class="demo-desc">表示标题层级，数字越大层级越低</span>
+    </div>
+    <pre class="src"><code>&lt;h1&gt;一级标题&lt;/h1&gt;
+&lt;h2&gt;二级标题&lt;/h2&gt;
+&lt;h3&gt;三级标题&lt;/h3&gt;
+&lt;h4&gt;四级标题&lt;/h4&gt;
+&lt;h5&gt;五级标题&lt;/h5&gt;
+&lt;h6&gt;六级标题&lt;/h6&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <h1>一级标题</h1>
+      <h2>二级标题</h2>
+      <h3>三级标题</h3>
+      <h4>四级标题</h4>
+      <h5>五级标题</h5>
+      <h6>六级标题</h6>
+    </div>
+    <p class="obs"><b>观察：</b>六个标签都是块级元素，默认加粗、独占一行，字号和上下外边距从 h1 到 h6 逐级递减。h1 一页只写一个（搜索引擎和读屏软件靠它判断页面主题），层级要按顺序用，不要为了字大直接用 h4 代替 h2。想只改大小不改层级，应该用 CSS。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-p">
+    <div class="demo-head">
+      <code class="tag">&lt;p&gt;</code>
+      <span class="demo-title">段落</span>
+      <span class="demo-desc">最基础的内容块，连续文字就该放进来</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;第一段文字。段落是块级元素，独占一行。&lt;/p&gt;
+&lt;p&gt;第二段文字。两段之间自动出现间距，不需要写 &lt;br&gt;。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>第一段文字。段落是块级元素，独占一行。</p>
+      <p>第二段文字。两段之间自动出现间距，不需要写 &lt;br&gt;。</p>
+    </div>
+    <p class="obs"><b>观察：</b>p 自带上下 margin（约 1em），所以两段之间天然有空隙。源码里写的连续空格和换行会被浏览器合并成一个空格——这是 HTML 的空白折叠规则，想保留格式必须用 pre。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-br">
+    <div class="demo-head">
+      <code class="tag">&lt;br&gt;</code>
+      <span class="demo-title">强制换行</span>
+      <span class="demo-desc">单标签，只折行不产生新段落</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;第一行&lt;br&gt;第二行&lt;br&gt;第三行&lt;/p&gt;
+&lt;p&gt;地址：河北省张家口市&lt;br&gt;蔚县&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>第一行<br>第二行<br>第三行</p>
+      <p>地址：河北省张家口市<br>蔚县</p>
+    </div>
+    <p class="obs"><b>观察：</b>br 是单标签，没有结束标签，属于「行内换行」。它换行后仍在同一个段落里，两行之间没有段落间距，所以只适合地址、诗歌、歌词这种同一语义块内需要折行的场景。别用一连串 br 来凑版面高度。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-hr">
+    <div class="demo-head">
+      <code class="tag">&lt;hr&gt;</code>
+      <span class="demo-title">主题分割线</span>
+      <span class="demo-desc">表示段落级话题的转换</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;上面讲的是结构&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;下面换一个话题&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>上面讲的是结构</p>
+      <hr>
+      <p>下面换一个话题</p>
+    </div>
+    <p class="obs"><b>观察：</b>hr 现在是「语义分割线」，表示内容的主题切换，浏览器默认画一条 1px 的灰色横线（早期写法会写 color 属性，现在要用 CSS 改 border/background）。本页每个标签练习之间的横线就是用 hr 画的。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-wbr">
+    <div class="demo-head">
+      <code class="tag">&lt;wbr&gt;</code>
+      <span class="demo-title">可选换行点</span>
+      <span class="demo-desc">超长单词在需要时才允许断开</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;超长链接：https://&lt;wbr&gt;gitee.com/&lt;wbr&gt;zhang-chaoyang-2602/&lt;wbr&gt;front&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（把浏览器窗口拉窄观察）</span>
+      <p>超长链接：https://<wbr>gitee.com/<wbr>zhang-chaoyang-2602/<wbr>front</p>
+    </div>
+    <p class="obs"><b>观察：</b>wbr 本身不显示任何东西，只是在容器太窄时「允许」在这里断行；容器够宽时完全看不出效果。和 br 的区别：br 一定要断，wbr 是备选断点。宽屏下这条链接不会有变化，得缩窗口才看得出来。</p>
+  </article>
+
+  <!-- ==================== 02 强调与语气 ==================== -->
+  <h2 class="sec" id="sec-2"><span class="num">02</span>强调与语气</h2>
+  <p class="sec-note">看起来相似的加粗/斜体，语义完全不同，这是本次作业最容易写错的地方。</p>
+
+  <article class="demo" id="demo-strong">
+    <div class="demo-head">
+      <code class="tag">&lt;strong&gt;</code>
+      <span class="demo-title">重要内容</span>
+      <span class="demo-desc">语义是「这段很重要」，默认加粗</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;考试时&lt;strong&gt;不要忘记写 DOCTYPE&lt;/strong&gt;。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>考试时<strong>不要忘记写 DOCTYPE</strong>。</p>
+    </div>
+    <p class="obs"><b>观察：</b>默认 font-weight: bold。读屏软件遇到 strong 会加重语气朗读，所以它承载的是「重要性」，不是「变粗」。真正重要的话用 strong，只是排版想粗一点用 b。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-b">
+    <div class="demo-head">
+      <code class="tag">&lt;b&gt;</code>
+      <span class="demo-title">视觉加粗</span>
+      <span class="demo-desc">只表示样式突出，不表示更重要</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;商品名：&lt;b&gt;机械键盘 K8&lt;/b&gt;，共 &lt;b&gt;87 键&lt;/b&gt;。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>商品名：<b>机械键盘 K8</b>，共 <b>87 键</b>。</p>
+    </div>
+    <p class="obs"><b>观察：</b>渲染和 strong 一模一样（加粗），但语义只是「约定俗成需要突出的关键词」，比如产品名、导语里的关键词。HTML5 保留了 b，就是为了给「只是样式上需要加粗」留一个不误导读屏软件的出口。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-em">
+    <div class="demo-head">
+      <code class="tag">&lt;em&gt;</code>
+      <span class="demo-title">语气强调</span>
+      <span class="demo-desc">重音落在哪个词，意思就变</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;我&lt;em&gt;今天&lt;/em&gt;不想写作业。&lt;/p&gt;
+&lt;p&gt;我&lt;em&gt;不想&lt;/em&gt;写作业。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>我<em>今天</em>不想写作业。</p>
+      <p>我<em>不想</em>写作业。</p>
+    </div>
+    <p class="obs"><b>观察：</b>默认 font-style: italic（中文没有真正的斜体，会走「伪斜体」倾斜）。em 强调的是语气重音，把重音换到别的词上，整句话的意思会变——所以它常常出现在「不是……而是……」这类对比句里。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-i">
+    <div class="demo-head">
+      <code class="tag">&lt;i&gt;</code>
+      <span class="demo-title">另一种语气 / 术语</span>
+      <span class="demo-desc">外语、术语、心想的词，默认斜体</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;这本书的英文名叫 &lt;i&gt;Head First HTML&lt;/i&gt;。&lt;/p&gt;
+&lt;p&gt;他说：&lt;i&gt;这个标签我记住了&lt;/i&gt;。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>这本书的英文名叫 <i>Head First HTML</i>。</p>
+      <p>他说：<i>这个标签我记住了</i>。</p>
+    </div>
+    <p class="obs"><b>观察：</b>默认同样是斜体，但语义是「与正文语气不同的部分」：外语单词、技术术语、心里想的话。早期大家用 i 放小图标，这属于借用样式，现在更推荐用 CSS 或 SVG。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-mark">
+    <div class="demo-head">
+      <code class="tag">&lt;mark&gt;</code>
+      <span class="demo-title">高亮标记</span>
+      <span class="demo-desc">像荧光笔，常用于搜索命中</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;搜索「&lt;mark&gt;语义化&lt;/mark&gt;」找到 12 条结果。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>搜索「<mark>语义化</mark>」找到 12 条结果。</p>
+    </div>
+    <p class="obs"><b>观察：</b>浏览器默认给黄底黑字（background: yellow）。它表示「在某种上下文里被标记出来」，最典型就是搜索关键词高亮，而不是自己写页面时随手画重点——那属于强调，该用 strong/em。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-small">
+    <div class="demo-head">
+      <code class="tag">&lt;small&gt;</code>
+      <span class="demo-title">附属小字</span>
+      <span class="demo-desc">版权、免责声明、补充说明</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;课程价格 ￥199&lt;small&gt;（含教材，不含邮费）&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;&lt;small&gt;&copy; 2026 计算机应用技术 2602 班&lt;/small&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>课程价格 ￥199<small>（含教材，不含邮费）</small></p>
+      <p><small>&copy; 2026 计算机应用技术 2602 班</small></p>
+    </div>
+    <p class="obs"><b>观察：</b>默认字号缩到父级的约 80%（smaller）。语义是「附属细则」，比如版权、法律免责、价格补充说明。不要用它来缩小正文——正文字号该在 CSS 里统一控制。</p>
+  </article>
+
+  <!-- ==================== 03 增删与注音 ==================== -->
+  <h2 class="sec" id="sec-3"><span class="num">03</span>增删与注音</h2>
+  <p class="sec-note">文档修订痕迹、上下标、以及汉字注音，都在这一组。</p>
+
+  <article class="demo" id="demo-del-ins">
+    <div class="demo-head">
+      <code class="tag">&lt;del&gt; / &lt;ins&gt;</code>
+      <span class="demo-title">删除与插入</span>
+      <span class="demo-desc">带 datetime，能表示「什么时候改的」</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;作业提交时间：&lt;del datetime="2026-10-22"&gt;10 月 22 日&lt;/del&gt;
+&lt;ins datetime="2026-10-23"&gt;10 月 23 日&lt;/ins&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>作业提交时间：<del datetime="2026-10-22">10 月 22 日</del> <ins datetime="2026-10-23">10 月 23 日</ins></p>
+    </div>
+    <p class="obs"><b>观察：</b>del 默认一条删除线，ins 默认一条下划线，两者配合就是「修订痕迹」。datetime 属性写机器可读的日期（YYYY-MM-DD），页面上不显示，但爬虫和协作工具能读到。ins 也可以用 cite 属性指向修改说明的链接。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-s-u">
+    <div class="demo-head">
+      <code class="tag">&lt;s&gt; / &lt;u&gt;</code>
+      <span class="demo-title">不再准确 / 需要标注</span>
+      <span class="demo-desc">s 是过期信息，u 是拼写等特殊标注</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;原价 &lt;s&gt;￥299&lt;/s&gt; 现价 ￥199&lt;/p&gt;
+&lt;p&gt;这个单词拼错了：&lt;u&gt;recieve&lt;/u&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>原价 <s>￥299</s> 现价 ￥199</p>
+      <p>这个单词拼错了：<u>recieve</u></p>
+    </div>
+    <p class="obs"><b>观察：</b>s 和 del 长得一样（删除线），但语义不同：del 是「被删掉的内容」，s 是「不再准确但没被删除」，典型用法就是电商划线价。u 默认下划线，语义是「需要特别标注的文本」，比如拼写错误；不要用 u 给文字加下划线装饰，那会和链接混淆。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-sub-sup">
+    <div class="demo-head">
+      <code class="tag">&lt;sub&gt; / &lt;sup&gt;</code>
+      <span class="demo-title">下标与上标</span>
+      <span class="demo-desc">化学式、单位、脚注序号</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;水的化学式 H&lt;sub&gt;2&lt;/sub&gt;O，二氧化碳 CO&lt;sub&gt;2&lt;/sub&gt;&lt;/p&gt;
+&lt;p&gt;面积单位 100 m&lt;sup&gt;2&lt;/sup&gt;，公式 E = mc&lt;sup&gt;2&lt;/sup&gt;&lt;/p&gt;
+&lt;p&gt;参考教材&lt;sup&gt;&lt;a href="#footnote"&gt;[1]&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>水的化学式 H<sub>2</sub>O，二氧化碳 CO<sub>2</sub></p>
+      <p>面积单位 100 m<sup>2</sup>，公式 E = mc<sup>2</sup></p>
+      <p>参考教材<sup><a href="#footnote">[1]</a></sup></p>
+    </div>
+    <p class="obs"><b>观察：</b>两者都把字号缩到约 80% 并上下偏移基线，不会撑高行高。sub 往下、sup 往上。脚注序号是 sup 的经典用法，配合 a 标签跳到页面底部的注释就是完整方案。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-ruby">
+    <div class="demo-head">
+      <code class="tag">&lt;ruby&gt; / &lt;rt&gt; / &lt;rp&gt;</code>
+      <span class="demo-title">注音</span>
+      <span class="demo-desc">汉字上方标拼音，日文标假名</span>
+    </div>
+    <pre class="src"><code>&lt;ruby&gt;蔚&lt;rp&gt;(&lt;/rp&gt;&lt;rt&gt;yù&lt;/rt&gt;&lt;rp&gt;)&lt;/rp&gt;&lt;/ruby&gt;县
+&lt;ruby&gt;计算机&lt;rt&gt;jì suàn jī&lt;/rt&gt;&lt;/ruby&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p><ruby>蔚<rp>(</rp><rt>yù</rt><rp>)</rp></ruby>县 · <ruby>计算机<rt>jì suàn jī</rt></ruby></p>
+    </div>
+    <p class="obs"><b>观察：</b>rt 里的注音自动排到汉字右上方并缩小字号，内容长了会自动分开对齐到每个字。rp 里写括号，只在浏览器不支持 ruby 时才显示，支持的浏览器会隐藏它。中文拼音注音和日文振假名都用这一组标签。</p>
+  </article>
+
+  <!-- ==================== 04 引用与出处 ==================== -->
+  <h2 class="sec" id="sec-4"><span class="num">04</span>引用与出处</h2>
+  <p class="sec-note">引用别人的话、作品名、联系方式、时间，都有专门的标签。</p>
+
+  <article class="demo" id="demo-blockquote">
+    <div class="demo-head">
+      <code class="tag">&lt;blockquote&gt;</code>
+      <span class="demo-title">块级引用</span>
+      <span class="demo-desc">引用一整段，cite 属性写来源网址</span>
+    </div>
+    <pre class="src"><code>&lt;blockquote cite="https://developer.mozilla.org/zh-CN/"&gt;
+  &lt;p&gt;语义化就是用最合适的标签描述内容结构。&lt;/p&gt;
+  &lt;footer&gt;—— &lt;cite&gt;MDN Web 文档&lt;/cite&gt;&lt;/footer&gt;
+&lt;/blockquote&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <blockquote cite="https://developer.mozilla.org/zh-CN/">
+        <p>语义化就是用最合适的标签描述内容结构。</p>
+        <footer>—— <cite>MDN Web 文档</cite></footer>
+      </blockquote>
+    </div>
+    <p class="obs"><b>观察：</b>浏览器默认左右各缩进 40px，不加引号。里面可以嵌套 p 等多段内容，出处一般写在内部 footer 里。cite 属性是给机器看的来源地址，不会显示在页面上。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-q">
+    <div class="demo-head">
+      <code class="tag">&lt;q&gt;</code>
+      <span class="demo-title">行内短引用</span>
+      <span class="demo-desc">浏览器自动加引号</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;老师说过：&lt;q&gt;标签要写闭合&lt;/q&gt;，别偷懒。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>老师说过：<q>标签要写闭合</q>，别偷懒。</p>
+    </div>
+    <p class="obs"><b>观察：</b>q 是行内元素，浏览器会自动补上引号，所以源码里不用再手打「」。引号样式由 CSS 的 quotes 属性控制，本页把默认的英文双引号改成了「」，这在中文排版里更规范。它必须包在一行文字里，不能跨段。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-cite">
+    <div class="demo-head">
+      <code class="tag">&lt;cite&gt;</code>
+      <span class="demo-title">作品名称</span>
+      <span class="demo-desc">书名、文章名、电影名，默认斜体</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;推荐阅读 &lt;cite&gt;HTML 与 CSS 设计与构建网站&lt;/cite&gt;。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>推荐阅读 <cite>HTML 与 CSS 设计与构建网站</cite>。</p>
+    </div>
+    <p class="obs"><b>观察：</b>默认斜体。语义是「作品的标题」，不是「引用的话」——引用的话用 q 或 blockquote。写来源作者名字不要用 cite 套，作者信息放在普通文本或 address 里更合适。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-address">
+    <div class="demo-head">
+      <code class="tag">&lt;address&gt;</code>
+      <span class="demo-title">联系信息</span>
+      <span class="demo-desc">作者/组织的联系方式，默认斜体</span>
+    </div>
+    <pre class="src"><code>&lt;address&gt;
+  计算机应用技术 2602 班 张朝阳&lt;br&gt;
+  邮箱：&lt;a href="mailto:2056814279@qq.com"&gt;2056814279@qq.com&lt;/a&gt;&lt;br&gt;
+  地址：河北省张家口市蔚县
+&lt;/address&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <address>
+        计算机应用技术 2602 班 张朝阳<br>
+        邮箱：<a href="mailto:2056814279@qq.com">2056814279@qq.com</a><br>
+        地址：河北省张家口市蔚县
+      </address>
+    </div>
+    <p class="obs"><b>观察：</b>默认整块斜体，块级元素。它只放「联系这个文档作者的方式」，不要拿它当通用地址容器去写快递地址、门店地址，那种用 p 或 div 就行。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-abbr-dfn">
+    <div class="demo-head">
+      <code class="tag">&lt;abbr&gt; / &lt;dfn&gt;</code>
+      <span class="demo-title">缩写与术语</span>
+      <span class="demo-desc">鼠标悬停看全称 / 标记术语首次出现</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;&lt;dfn&gt;超文本标记语言&lt;/dfn&gt;（&lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt;）负责页面结构。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（把鼠标停在 HTML 上）</span>
+      <p><dfn>超文本标记语言</dfn>（<abbr title="HyperText Markup Language">HTML</abbr>）负责页面结构。</p>
+    </div>
+    <p class="obs"><b>观察：</b>abbr 的 title 属性会变成浏览器原生提示气泡，样式上多数浏览器给一条点状下划线（本页手动保留了点线）。dfn 表示「这里首次定义了这个术语」，默认斜体；如果 dfn 里带 title，那个 title 就是术语的定义。两者经常一起用。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-time">
+    <div class="demo-head">
+      <code class="tag">&lt;time&gt;</code>
+      <span class="demo-title">机器可读时间</span>
+      <span class="demo-desc">给人看的写法随意，datetime 给机器看</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;作业提交于 &lt;time datetime="2026-10-23"&gt;10 月 23 日&lt;/time&gt;&lt;/p&gt;
+&lt;p&gt;上课时间 &lt;time datetime="2026-10-23T08:00"&gt;早上八点&lt;/time&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>作业提交于 <time datetime="2026-10-23">10 月 23 日</time></p>
+      <p>上课时间 <time datetime="2026-10-23T08:00">早上八点</time></p>
+    </div>
+    <p class="obs"><b>观察：</b>time 默认没有任何视觉样式，纯语义。页面显示「10 月 23 日」是人读的，datetime="2026-10-23" 是标准格式给搜索引擎、日历、提醒程序读的。日期、时间、时长都能用它标。</p>
+  </article>
+
+  <!-- ==================== 05 代码与技术文本 ==================== -->
+  <h2 class="sec" id="sec-5"><span class="num">05</span>代码与技术文本</h2>
+  <p class="sec-note">写技术文章时高频使用，默认都是等宽字体。</p>
+
+  <article class="demo" id="demo-code">
+    <div class="demo-head">
+      <code class="tag">&lt;code&gt;</code>
+      <span class="demo-title">行内代码</span>
+      <span class="demo-desc">标签名、属性名、短代码片段</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;用 &lt;code&gt;img&lt;/code&gt; 标签插入图片，必须写 &lt;code&gt;alt&lt;/code&gt; 属性。&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>用 <code>img</code> 标签插入图片，必须写 <code>alt</code> 属性。</p>
+    </div>
+    <p class="obs"><b>观察：</b>默认等宽字体（monospace），字号略小于正文，行内不换行。它只负责「这是代码」，语法高亮要靠 CSS 或 JS，标签本身不会上色。源码里的 &lt; 要写成 &amp;lt; 才不会被当成标签解析。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-kbd-samp-var">
+    <div class="demo-head">
+      <code class="tag">&lt;kbd&gt; / &lt;samp&gt; / &lt;var&gt;</code>
+      <span class="demo-title">键盘、输出、变量</span>
+      <span class="demo-desc">三个都是等宽 + 各自的小样式</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;按 &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;S&lt;/kbd&gt; 保存&lt;/p&gt;
+&lt;p&gt;控制台输出：&lt;samp&gt;Hello, world!&lt;/samp&gt;&lt;/p&gt;
+&lt;p&gt;设 &lt;var&gt;n&lt;/var&gt; 为图片数量&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存</p>
+      <p>控制台输出：<samp>Hello, world!</samp></p>
+      <p>设 <var>n</var> 为图片数量</p>
+    </div>
+    <p class="obs"><b>观察：</b>三者默认都是等宽字体，区别在语义：kbd 是「用户要按的键」，samp 是「程序输出的结果」，var 是「变量名」（默认还带斜体）。写教程时这样标，读者一眼就能分清哪句是操作、哪句是结果。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-pre">
+    <div class="demo-head">
+      <code class="tag">&lt;pre&gt;</code>
+      <span class="demo-title">预格式化文本</span>
+      <span class="demo-desc">空格和换行原样保留</span>
+    </div>
+    <pre class="src"><code>&lt;pre&gt;
+  姓名      年龄
+  张三       18
+  李四       19
+&lt;/pre&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <pre>
+  姓名      年龄
+  张三       18
+  李四       19
+</pre>
+    </div>
+    <p class="obs"><b>观察：</b>pre 保留所有空格、制表符和换行，用等宽字体，所以能对齐成表格（早期网页排版就靠它）。整块可以横向滚动，长代码不会自动折行。注意源码里 pre 开标签后的那个换行会原样显示出来，通常要贴着写。pre 里嵌套 code 是代码块的标准写法。</p>
+  </article>
+
+  <!-- ==================== 06 列表 ==================== -->
+  <h2 class="sec" id="sec-6"><span class="num">06</span>列表</h2>
+  <p class="sec-note">导航、步骤、术语表，本质都是列表，不要用一堆 div 堆。</p>
+
+  <article class="demo" id="demo-ul">
+    <div class="demo-head">
+      <code class="tag">&lt;ul&gt; / &lt;li&gt;</code>
+      <span class="demo-title">无序列表</span>
+      <span class="demo-desc">顺序不重要的一组项目</span>
+    </div>
+    <pre class="src"><code>&lt;ul&gt;
+  &lt;li&gt;text.html 文本标签&lt;/li&gt;
+  &lt;li&gt;image-a.html 图片与链接&lt;/li&gt;
+  &lt;li&gt;assets 素材文件夹&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <ul>
+        <li>text.html 文本标签</li>
+        <li>image-a.html 图片与链接</li>
+        <li>assets 素材文件夹</li>
+      </ul>
+    </div>
+    <p class="obs"><b>观察：</b>默认每个 li 前有一个实心圆点，整体左缩进 40px、上下有 margin。li 只能直接放在 ul/ol 里，不能直接塞 div；要放复杂结构就写在 li 内部。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-ol">
+    <div class="demo-head">
+      <code class="tag">&lt;ol&gt;</code>
+      <span class="demo-title">有序列表</span>
+      <span class="demo-desc">有先后顺序，支持 type / start / reversed</span>
+    </div>
+    <pre class="src"><code>&lt;ol type="1" start="2"&gt;
+  &lt;li&gt;先写 HTML 结构&lt;/li&gt;
+  &lt;li&gt;再写 CSS 样式&lt;/li&gt;
+  &lt;li&gt;最后提交到 Gitee&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ol reversed&gt;
+  &lt;li&gt;从后往前排&lt;/li&gt;
+  &lt;li&gt;倒数第二&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <ol type="1" start="2">
+        <li>先写 HTML 结构</li>
+        <li>再写 CSS 样式</li>
+        <li>最后提交到 Gitee</li>
+      </ol>
+      <ol reversed>
+        <li>从后往前排</li>
+        <li>倒数第二</li>
+      </ol>
+    </div>
+    <p class="obs"><b>观察：</b>默认是阿拉伯数字编号，左缩进。start 改起始数字，type 改编号样式（1/A/a/I/i），reversed 从大到小倒排。编号是浏览器自动生成的，不要手打进文字里。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-dl">
+    <div class="demo-head">
+      <code class="tag">&lt;dl&gt; / &lt;dt&gt; / &lt;dd&gt;</code>
+      <span class="demo-title">描述列表</span>
+      <span class="demo-desc">名词 + 解释，一问一答</span>
+    </div>
+    <pre class="src"><code>&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;负责页面结构，由标签组成&lt;/dd&gt;
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;负责表现，控制颜色、尺寸、位置&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <dl>
+        <dt>HTML</dt>
+        <dd>负责页面结构，由标签组成</dd>
+        <dt>CSS</dt>
+        <dd>负责表现，控制颜色、尺寸、位置</dd>
+      </dl>
+    </div>
+    <p class="obs"><b>观察：</b>dt 是术语，dd 是解释，dd 默认左缩进 40px 且没有项目符号，所以看起来像「标题 + 缩进说明」。它天然适合做 FAQ、参数表、词汇表，比用一行行 p 更有结构。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-nested">
+    <div class="demo-head">
+      <code class="tag">嵌套列表</code>
+      <span class="demo-title">列表里套列表</span>
+      <span class="demo-desc">子列表必须写进 li 里面</span>
+    </div>
+    <pre class="src"><code>&lt;ul&gt;
+  &lt;li&gt;图片格式
+    &lt;ul&gt;
+      &lt;li&gt;PNG 支持透明&lt;/li&gt;
+      &lt;li&gt;JPG 不支持透明&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;链接方式
+    &lt;ol&gt;
+      &lt;li&gt;新窗口 _blank&lt;/li&gt;
+      &lt;li&gt;当前窗口 _self&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <ul>
+        <li>图片格式
+          <ul>
+            <li>PNG 支持透明</li>
+            <li>JPG 不支持透明</li>
+          </ul>
+        </li>
+        <li>链接方式
+          <ol>
+            <li>新窗口 _blank</li>
+            <li>当前窗口 _self</li>
+          </ol>
+        </li>
+      </ul>
+    </div>
+    <p class="obs"><b>观察：</b>子列表写在父 li 内部、紧跟在文字之后（同一行写，或用缩进），否则子项的圆点和父项错位。层数越多缩进越深，超过三层的缩进会很挤，实际项目一般两到三层封顶。导航菜单就是用这个结构做的树。</p>
+  </article>
+
+  <!-- ==================== 07 图文与折叠 ==================== -->
+  <h2 class="sec" id="sec-7"><span class="num">07</span>图文与折叠</h2>
+  <p class="sec-note">一个给图片配说明，一个不写 JS 就能折叠内容。</p>
+
+  <article class="demo" id="demo-figure">
+    <div class="demo-head">
+      <code class="tag">&lt;figure&gt; / &lt;figcaption&gt;</code>
+      <span class="demo-title">图与图注</span>
+      <span class="demo-desc">图片 + 说明作为一个整体</span>
+    </div>
+    <pre class="src"><code>&lt;figure&gt;
+  &lt;img src="assets/cat.png" alt="透明底的橘猫贴纸" width="140"&gt;
+  &lt;figcaption&gt;图 1：assets/cat.png，透明背景的 PNG&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <figure>
+        <img src="assets/cat.png" alt="透明底的橘猫贴纸" width="140">
+        <figcaption>图 1：assets/cat.png，透明背景的 PNG</figcaption>
+      </figure>
+    </div>
+    <p class="obs"><b>观察：</b>figure 默认左右有 40px margin（跟 p/blockquote 一样），figcaption 是块级说明文字。要注意：本页被人为改成了居中卡片样式，浏览器原生的 figure 是不会居中的。图注必须放在 figure 内部，这样读屏软件才知道这段文字描述的是哪张图。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-details">
+    <div class="demo-head">
+      <code class="tag">&lt;details&gt; / &lt;summary&gt;</code>
+      <span class="demo-title">可折叠内容</span>
+      <span class="demo-desc">零 JS 的折叠面板，点标题展开</span>
+    </div>
+    <pre class="src"><code>&lt;details open&gt;
+  &lt;summary&gt;展开看答案&lt;/summary&gt;
+  &lt;p&gt;summary 是标题，其余内容是折叠区；加 open 属性默认展开。&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（点一下标题）</span>
+      <details open>
+        <summary>展开看答案</summary>
+        <p>summary 是标题，其余内容是折叠区；加 open 属性默认展开。</p>
+      </details>
+      <details>
+        <summary>默认收起的面板</summary>
+        <p>收起状态下内容不占位置，点标题才出现。</p>
+      </details>
+    </div>
+    <p class="obs"><b>观察：</b>summary 前自带一个小三角（点击会自动旋转），展开收起完全由浏览器实现，不用一行 JS。一个 details 里只能有一个 summary，且必须写在第一个子元素的位置。用 CSS 可以改掉这个小三角。</p>
+  </article>
+
+  <!-- ==================== 08 页面结构分区 ==================== -->
+  <h2 class="sec" id="sec-8"><span class="num">08</span>页面结构分区</h2>
+  <p class="sec-note">这些标签本身没有任何默认样式，作用是把页面切成机器能看懂的区域。</p>
+
+  <article class="demo" id="demo-layout">
+    <div class="demo-head">
+      <code class="tag">&lt;header&gt; / &lt;nav&gt; / &lt;main&gt; / &lt;section&gt; / &lt;article&gt; / &lt;aside&gt; / &lt;footer&gt;</code>
+      <span class="demo-title">语义分区</span>
+      <span class="demo-desc">等于 div，但名字说明了它是干什么的</span>
+    </div>
+    <pre class="src"><code>&lt;body&gt;
+  &lt;header&gt;页头：logo + 标题&lt;/header&gt;
+  &lt;nav&gt;导航：一组链接&lt;/nav&gt;
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;header&gt;文章标题&lt;/header&gt;
+      &lt;section&gt;第一节&lt;/section&gt;
+      &lt;section&gt;第二节&lt;/section&gt;
+      &lt;footer&gt;文章页脚：作者、时间&lt;/footer&gt;
+    &lt;/article&gt;
+    &lt;aside&gt;侧边栏：相关阅读&lt;/aside&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;页脚：版权信息&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（示意布局）</span>
+      <div class="mini">
+        <div><span>header</span><span class="mini-note">页头</span></div>
+        <div><span>nav</span><span class="mini-note">导航链接组</span></div>
+        <div><span>main</span><span class="mini-note">页面唯一主体</span></div>
+        <div class="mini-main" aria-hidden="true">
+          <div class="mini-row">
+            <div><span>article</span><span class="mini-note">一篇完整内容</span></div>
+            <div><span>aside</span><span class="mini-note">附属内容</span></div>
+          </div>
+          <div><span>section</span><span class="mini-note">article 里的小节，通常带标题</span></div>
+        </div>
+        <div><span>footer</span><span class="mini-note">页脚</span></div>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>全部是块级元素，默认样式和 div 完全一样（没有边距、没有背景），所以视觉上必须自己用 CSS 排。区别在语义：main 一页只能一个，header/footer 可以出现在 body 里也可以出现在 article 里，section 一般要有自己的标题，article 要能被独立拿出去分发。写作业时把 div 换成这些标签，代码可读性立刻不一样。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-hgroup">
+    <div class="demo-head">
+      <code class="tag">&lt;hgroup&gt;</code>
+      <span class="demo-title">标题组</span>
+      <span class="demo-desc">主标题 + 副标题，只算一个标题层级</span>
+    </div>
+    <pre class="src"><code>&lt;hgroup&gt;
+  &lt;h2&gt;10-23 作业&lt;/h2&gt;
+  &lt;p&gt;文本语义标签 / 图片与链接&lt;/p&gt;
+&lt;/hgroup&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <hgroup>
+        <h2>10-23 作业</h2>
+        <p>文本语义标签 / 图片与链接</p>
+      </hgroup>
+    </div>
+    <p class="obs"><b>观察：</b>hgroup 里只放 h1-h6 和 p（副标题），默认没有样式，h2 的上下 margin 依然生效。作用是告诉大纲算法「这一组只是一级标题，别把副标题也算成一个新章节」。这个标签比较新，老浏览器也认，只是不支持大纲提取。</p>
+  </article>
+
+  <!-- ==================== 09 其他文本容器 ==================== -->
+  <h2 class="sec" id="sec-9"><span class="num">09</span>其他文本容器</h2>
+  <p class="sec-note">没有语义的容器，和方向控制标签，收尾用。</p>
+
+  <article class="demo" id="demo-span">
+    <div class="demo-head">
+      <code class="tag">&lt;span&gt;</code>
+      <span class="demo-title">行内容器</span>
+      <span class="demo-desc">没有任何语义，纯钩子，用来配 CSS</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;本月支出 &lt;span style="color:#c2410c;font-weight:700"&gt;￥1,286&lt;/span&gt;&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>本月支出 <span style="color:#c2410c;font-weight:700">￥1,286</span></p>
+    </div>
+    <p class="obs"><b>观察：</b>span 是行内元素，默认零样式，跟 div 的关系就像行内版 div。它存在的意义是给你一个可以挂 class 的盒子，用来给一小段文字单独上色、加背景。凡是能用语义标签表达的内容，就不要用 span。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo" id="demo-bdo">
+    <div class="demo-head">
+      <code class="tag">&lt;bdo&gt; / &lt;bdi&gt;</code>
+      <span class="demo-title">文字方向</span>
+      <span class="demo-desc">强制从右往左排 / 隔离方向影响</span>
+    </div>
+    <pre class="src"><code>&lt;p&gt;正常顺序：前端 2602&lt;/p&gt;
+&lt;p&gt;反转显示：&lt;bdo dir="rtl"&gt;前端 2602&lt;/bdo&gt;&lt;/p&gt;
+&lt;p&gt;用户名：&lt;bdi&gt;إيان&lt;/bdi&gt; 发布了作业&lt;/p&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <p>正常顺序：前端 2602</p>
+      <p>反转显示：<bdo dir="rtl">前端 2602</bdo></p>
+      <p>用户名：<bdi>إيان</bdi> 发布了作业</p>
+    </div>
+    <p class="obs"><b>观察：</b>bdo 的 dir="rtl" 会把字符顺序整个倒过来（连数字顺序也反），所以能明显看出来。bdi 不改变自身显示，只是把里面的内容从周围文字的双向排版算法里隔离出来，防止阿拉伯语、希伯来语用户名把整句话的顺序带乱——平时写中文页面基本用不到，知道有这两个标签即可。</p>
+  </article>
+
+  <p class="obs" id="footnote" style="margin-top:36px">
+    <b>[1] 脚注：</b>本页所有「渲染效果」区里的样式，除了专门注明「本页改过」的地方，都是浏览器默认样式，没有额外加 CSS，方便对比标签的原生表现。
+  </p>
+
+  <footer class="page-foot">
+    <span>10-23 作业 · text.html · 计算机应用技术 2602 张朝阳</span>
+    <span>下一页：<a href="image-a.html">image-a.html 图片与链接练习 →</a></span>
+  </footer>
+
+</main>
+
+</body>
+</html>

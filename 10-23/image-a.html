@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图片与链接练习 · image-a.html</title>
+<meta name="description" content="img 标签、图片格式对比、透明图、纯 CSS 图标与 a 标签的各种用法" />
+<style>
+  /* ===== 变量与基础 ===== */
+  :root {
+    --ink: #23292f;
+    --ink-2: #4a5563;
+    --muted: #7b8698;
+    --line: #e4e2dc;
+    --brand: #c2410c;
+    --brand-2: #0f766e;
+    --brand-soft: #fff3e8;
+    --paper: #fbf9f5;
+    --card: #ffffff;
+    --code-bg: #22282f;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 460px at 85% -10%, #e7f4f1 0%, rgba(231, 244, 241, 0) 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部导航（sticky 吸顶） ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(251, 249, 245, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand-2);
+    box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.12);
+  }
+
+  .topnav { display: flex; gap: 18px; font-size: 14px; }
+
+  .topnav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .topnav a:hover { color: var(--brand-2); border-bottom-color: var(--brand-2); }
+
+  /* ===== 布局 ===== */
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 48px 24px 96px; }
+
+  .page-head h1 {
+    margin: 0 0 10px;
+    font-size: 34px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .page-head .lead { margin: 0; color: var(--ink-2); max-width: 48em; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  .chip {
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  /* ===== 目录 ===== */
+  .toc {
+    margin: 34px 0 8px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .toc-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14.5px;
+  }
+
+  .toc-list a { display: block; color: var(--ink-2); text-decoration: none; padding: 2px 0; }
+
+  .toc-list a::before { content: "→"; color: var(--brand-2); margin-right: 6px; font-size: 12px; }
+
+  .toc-list a:hover { color: var(--brand-2); }
+
+  /* ===== 分区与卡片 ===== */
+  .sec { margin: 56px 0 6px; font-size: 22px; display: flex; align-items: baseline; gap: 12px; }
+
+  .sec .num {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: var(--brand-2);
+    background: #e6f4f1;
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  .sec-note { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+  .demo {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px 18px;
+    box-shadow: 0 1px 2px rgba(35, 41, 47, 0.04);
+    scroll-margin-top: 80px;
+  }
+
+  .demo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+  .tag {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: #fff;
+    background: var(--brand-2);
+    border-radius: 6px;
+    padding: 1px 9px;
+    white-space: nowrap;
+  }
+
+  .demo-title { font-weight: 700; font-size: 16px; }
+
+  .demo-desc { color: var(--muted); font-size: 13.5px; }
+
+  pre.src {
+    margin: 0 0 14px;
+    padding: 13px 16px;
+    background: var(--code-bg);
+    color: #dfe6ee;
+    border-radius: 9px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .demo-body {
+    position: relative;
+    padding: 18px;
+    border: 1px dashed #d3d9e2;
+    border-radius: 9px;
+    background: #fcfcfe;
+    overflow-x: auto;
+  }
+
+  .body-label {
+    position: absolute;
+    top: -9px;
+    left: 14px;
+    padding: 0 7px;
+    background: #fff;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .obs {
+    margin: 14px 0 0;
+    padding: 11px 15px;
+    background: #e9f5f3;
+    border-left: 3px solid #14b8a6;
+    border-radius: 0 8px 8px 0;
+    color: #14524c;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .obs b { color: #0f766e; }
+
+  hr.divider {
+    border: 0;
+    height: 1px;
+    margin: 20px 0;
+    background: linear-gradient(90deg, rgba(228, 226, 220, 0) 0%, #dcd8d0 12%, #dcd8d0 88%, rgba(228, 226, 220, 0) 100%);
+  }
+
+  /* ===== 图片通用 ===== */
+  .demo-body img { border-radius: 8px; }
+
+  .shot { display: block; max-width: 100%; height: auto; }
+
+  /* 棋盘格背景：验证透明 */
+  .checker {
+    background-color: #fff;
+    background-image:
+      linear-gradient(45deg, #e6ebf1 25%, transparent 25%, transparent 75%, #e6ebf1 75%),
+      linear-gradient(45deg, #e6ebf1 25%, transparent 25%, transparent 75%, #e6ebf1 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+    border-radius: 8px;
+  }
+
+  /* 彩色渐变背景：验证透明 */
+  .on-color {
+    background: linear-gradient(135deg, #ffd08a 0%, #f4772f 45%, #7c2d12 100%);
+    border-radius: 8px;
+  }
+
+  .fmt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .fmt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .fmt-card .fmt-name { font-weight: 700; font-size: 14px; }
+
+  .fmt-card .fmt-meta { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+  .fmt-card .fmt-size {
+    align-self: flex-start;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #475467;
+  }
+
+  .thumb-box {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .thumb-box img { max-height: 140px; max-width: 100%; width: auto; object-fit: contain; }
+
+  /* 透明对比 */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .compare figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .compare .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    padding: 12px;
+  }
+
+  .compare img { max-height: 230px; }
+
+  .compare figcaption { font-size: 13px; color: var(--ink-2); text-align: center; }
+
+  /* 图片格式表 */
+  .fmt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+
+  .fmt-table th,
+  .fmt-table td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+
+  .fmt-table th { background: #f4f6f9; font-weight: 700; color: #33415c; }
+
+  .fmt-table td span { color: var(--ink-2); }
+
+  /* ===== CSS 图标 ===== */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 14px;
+  }
+
+  .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+
+  .icon-item:hover {
+    border-color: #bfe3dd;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .icon-item .icon-label { font-size: 12.5px; color: var(--muted); }
+
+  /* 图标基类：只放一块画布，图形全靠伪元素 */
+  .icon {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand-2);
+  }
+
+  .icon::before,
+  .icon::after { content: ""; position: absolute; }
+
+  /* 1 汉堡菜单：一条线 + box-shadow 复制两条 */
+  .icon-menu::before {
+    position: static;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+  }
+
+  /* 2 关闭：两条线交叉 */
+  .icon-close::before,
+  .icon-close::after {
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .icon-close::before { transform: rotate(45deg); }
+  .icon-close::after { transform: rotate(-45deg); }
+
+  /* 3 对勾：右边和下边描边，再旋转 45° */
+  .icon-check::before {
+    width: 9px;
+    height: 17px;
+    border-right: 3px solid currentColor;
+    border-bottom: 3px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(42deg) translate(-1px, -2px);
+  }
+
+  /* 4 加号：一横一竖 */
+  .icon-plus::before {
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .icon-plus::after {
+    width: 2px;
+    height: 20px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  /* 5 播放：三角形用 border 拼出来 */
+  .icon-play::before {
+    margin-left: 4px;
+    border-left: 15px solid currentColor;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+  }
+
+  /* 6 右箭头：一根杆 + 折角箭头 */
+  .icon-arrow::before {
+    width: 19px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .icon-arrow::after {
+    right: 4px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  /* 7 搜索：圆圈 + 手柄 */
+  .icon-search::before {
+    width: 13px;
+    height: 13px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    transform: translate(-2px, -2px);
+  }
+  .icon-search::after {
+    right: 6px;
+    bottom: 8px;
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+
+  /* 8 下载：一条竖杆 + 一个旋转 45° 的折角箭头 */
+  .icon-download::before {
+    top: 4px;
+    width: 2px;
+    height: 16px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .icon-download::after {
+    top: 13px;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  /* 9 星标：clip-path 多边形 */
+  .icon-star::before {
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+
+  /* 10 定位针：圆 + 下方尖角 */
+  .icon-pin::before {
+    top: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50% 50% 50% 0;
+    background: currentColor;
+    transform: rotate(-45deg);
+  }
+  .icon-pin::after {
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 10px;
+    border: 1px solid #d7dde7;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { border-color: var(--brand-2); color: var(--brand-2); background: #f5fbfa; }
+
+  .icon-btn .icon { color: inherit; }
+
+  /* ===== 链接样式 ===== */
+  .links { display: flex; flex-direction: column; gap: 10px; }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+  }
+
+  .link-row .row-tag {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #0f766e;
+    background: #e6f4f1;
+    border-radius: 5px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+
+  .link-row .row-note { color: var(--muted); font-size: 13px; }
+
+  /* 全站链接基础样式 */
+  .links a,
+  .demo-body a.link {
+    color: #0b6b63;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(15, 118, 110, 0.35);
+    padding-bottom: 1px;
+  }
+
+  .links a:hover,
+  .demo-body a.link:hover { color: var(--brand); border-bottom-color: var(--brand); }
+
+  /* 外链自动加一个 CSS 小箭头图标 */
+  .link-external::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 3px;
+    font-size: 0.8em;
+    transform: translateY(-1px);
+    color: var(--muted);
+  }
+
+  /* 按钮式链接 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    background: var(--brand-2);
+    color: #fff !important;
+    text-decoration: none;
+    border: 0 !important;
+    font-size: 14px;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn:hover { background: #0b5f58; transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid #d7dde7 !important;
+    background: #fff;
+    color: var(--ink) !important;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .btn-ghost:hover { border-color: var(--brand-2) !important; color: var(--brand-2) !important; }
+
+  /* 禁用链接 */
+  .link-disabled {
+    color: #a9b1bd !important;
+    text-decoration: line-through;
+    border-bottom: 0 !important;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* 图片链接 */
+  .img-link {
+    display: inline-block;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .img-link:hover { border-color: var(--brand-2); box-shadow: 0 6px 18px rgba(15, 118, 110, 0.18); }
+
+  .img-link img { display: block; }
+
+  /* 伪类演示 */
+  .state-demo a { margin-right: 18px; }
+  .state-demo a:hover { color: var(--brand); }
+  .state-demo a:active { color: #7c2d12; }
+  .state-demo a:visited { color: #6b21a8; }
+
+  /* 页脚 */
+  .page-foot {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13.5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .page-foot a { color: var(--brand-2); text-decoration: none; }
+
+  @media (max-width: 720px) {
+    .topnav { display: none; }
+    .wrap { padding: 32px 16px 64px; }
+    .page-head h1 { font-size: 26px; }
+    .compare { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand"><span class="brand-dot"></span><span>10-23 · 前端作业</span></span>
+    <nav class="topnav">
+      <a href="text.html">text.html</a>
+      <a href="image-a.html">image-a.html</a>
+      <a href="#top">回到顶部</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="page-head">
+    <h1>img 与 a：图片、格式、CSS 图标、各种链接</h1>
+    <p class="lead">同一张透明底的小猫，分别存成 PNG / JPG / WebP / GIF / SVG，对比格式差异；再用纯 CSS 的伪元素画出图标；最后把 a 标签从最基础到下载、锚点、新窗口的写法全练一遍。素材都在同目录的 assets 文件夹里，用 python -m http.server 起服务访问。</p>
+    <div class="meta-row">
+      <span class="chip">文件：10-23/image-a.html</span>
+      <span class="chip">素材：assets/（png / jpg / webp / gif / svg）</span>
+      <span class="chip">配套页面：text.html</span>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="本页目录">
+    <span class="toc-title">本页目录</span>
+    <ul class="toc-list">
+      <li><a href="#img-basic">img 标签基础</a></li>
+      <li><a href="#fmt">图片格式对比</a></li>
+      <li><a href="#transparent">透明图演示</a></li>
+      <li><a href="#css-icon">纯 CSS 图标</a></li>
+      <li><a href="#links">a 标签的用法</a></li>
+      <li><a href="#download">下载与协议链接</a></li>
+      <li><a href="#states">链接状态伪类</a></li>
+    </ul>
+  </nav>
+
+  <!-- ==================== 01 img 基础 ==================== -->
+  <h2 class="sec" id="img-basic"><span class="num">01</span>img 标签基础</h2>
+  <p class="sec-note">img 是单标签，必须写 src 和 alt，宽高最好一起给。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">&lt;img&gt;</code>
+      <span class="demo-title">最小写法：src + alt</span>
+      <span class="demo-desc">src 是路径，alt 是图片的替代文字</span>
+    </div>
+    <pre class="src"><code>&lt;img src="assets/cat.png" alt="透明底的橘猫贴纸" /&gt;</code></pre>
+    <div class="demo-body checker">
+      <span class="body-label">渲染效果（棋盘格看清透明区域）</span>
+      <img class="shot" src="assets/cat.png" alt="透明底的橘猫贴纸" width="200" />
+    </div>
+    <p class="obs"><b>观察：</b>图片按原始比例显示，宽 200 像素。棋盘格的灰白格子是我用 CSS 画的背景，透过格子能看到它，说明 PNG 的背景是透明的。alt 平时看不见，图片加载失败或读屏软件朗读时才会用到。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">width / height / title</code>
+      <span class="demo-title">宽高与悬停提示</span>
+      <span class="demo-desc">先占位，防止图片加载时页面跳动</span>
+    </div>
+    <pre class="src"><code>&lt;img src="assets/cat.jpg" alt="橘猫" width="240" height="236" title="鼠标停在这里会显示这句话" /&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（鼠标停在图片上）</span>
+      <img class="shot" src="assets/cat.jpg" alt="橘猫" width="240" height="236" title="鼠标停在这里会显示这句话" />
+    </div>
+    <p class="obs"><b>观察：</b>只写 width 时高度会按比例自动算；width 和 height 都写就要符合原图比例，否则图片被拉伸（这里 520×511，写成 240×236 正好同比例）。HTML 属性的作用是让浏览器提前把位置留出来，避免图片加载完成后页面突然抖动；如果要按屏幕自适应，宽高应该交给 CSS 的 width:100%、height:auto。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">alt</code>
+      <span class="demo-title">故意写错路径，观察 alt</span>
+      <span class="demo-desc">下面这张图是不存在的文件，看浏览器怎么兜底</span>
+    </div>
+    <pre class="src"><code>&lt;img src="assets/not-exist.png" alt="这里本该是一张图片：文件不存在时会显示这句 alt 文字" width="220" /&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（故意 404）</span>
+      <img class="shot" src="assets/not-exist.png" alt="这里本该是一张图片：文件不存在时会显示这句 alt 文字" width="220" />
+    </div>
+    <p class="obs"><b>观察：</b>文件不存在时，浏览器显示一个裂图图标加上 alt 文字，占位宽度就是 width。这说明 alt 是「图片的等价文本」，不是可选项。装饰性图片（纯背景花纹）才写 alt=""，让读屏软件跳过它。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">loading / decoding</code>
+      <span class="demo-title">懒加载与异步解码</span>
+      <span class="demo-desc">长页面里的图片优化，属性加在标签上就行</span>
+    </div>
+    <pre class="src"><code>&lt;img src="assets/cat.webp" alt="橘猫" loading="lazy" decoding="async" width="180" /&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <img class="shot" src="assets/cat.webp" alt="橘猫" loading="lazy" decoding="async" width="180" />
+    </div>
+    <p class="obs"><b>观察：</b>loading="lazy" 让图片滚动到视口附近才开始下载，首屏更快；decoding="async" 让浏览器把解码放到别的线程，避免卡住渲染。这两个属性看不到视觉差异，属于性能优化，验收要看开发者工具的 Network 面板。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">srcset / picture</code>
+      <span class="demo-title">响应式图片：按条件挑图</span>
+      <span class="demo-desc">屏幕窄给小的，支持 WebP 就给 WebP</span>
+    </div>
+    <pre class="src"><code>&lt;!-- 1. picture：浏览器优先用 WebP，不支持才回退 JPG --&gt;
+&lt;picture&gt;
+  &lt;source srcset="assets/cat.webp" type="image/webp" /&gt;
+  &lt;img src="assets/cat.jpg" alt="橘猫" width="200" /&gt;
+&lt;/picture&gt;
+
+&lt;!-- 2. srcset + sizes：告诉浏览器几个候选尺寸 --&gt;
+&lt;img src="assets/cat.jpg"
+     srcset="assets/cat.jpg 520w"
+     sizes="(max-width: 600px) 90vw, 260px"
+     alt="橘猫" /&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <picture>
+        <source srcset="assets/cat.webp" type="image/webp" />
+        <img class="shot" src="assets/cat.jpg" alt="橘猫" width="200" />
+      </picture>
+      <p style="font-size:13px;color:#7b8698;margin:10px 0 0">上面这张在支持 WebP 的浏览器（Chrome / Edge）里加载的是 cat.webp，右键「在新标签页打开图片」看地址就能验证。</p>
+    </div>
+    <p class="obs"><b>观察：</b>picture 里的 source 按顺序匹配，浏览器找到第一个认识的 type 就用它，都不认识才用 img 兜底；img 在 picture 里是必需的，它同时承担 alt 和备用图。srcset 的 w 描述符配合 sizes 使用，浏览器自己算该下哪个尺寸，CSS 里不需要写媒体查询。</p>
+  </article>
+
+  <!-- ==================== 02 图片格式 ==================== -->
+  <h2 class="sec" id="fmt"><span class="num">02</span>图片格式对比</h2>
+  <p class="sec-note">同一只猫、同一个尺寸，只是存成了不同格式，肉眼差别和体积差别都在下面。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">PNG / JPG / WebP / GIF / SVG</code>
+      <span class="demo-title">五种格式排排看</span>
+      <span class="demo-desc">体积取的是 assets 里的真实文件大小</span>
+    </div>
+    <div class="fmt-grid">
+      <article class="fmt-card">
+        <span class="fmt-name">PNG · cat.png</span>
+        <span class="thumb-box checker"><img src="assets/cat.png" alt="PNG 格式的透明猫图" /></span>
+        <span class="fmt-size">256 KB</span>
+        <span class="fmt-meta">无损压缩 · 支持透明（含半透明）<br />适合图标、截图、需要透明底的素材</span>
+      </article>
+      <article class="fmt-card">
+        <span class="fmt-name">JPG · cat.jpg</span>
+        <span class="thumb-box"><img src="assets/cat.jpg" alt="JPG 格式的猫图，白底" /></span>
+        <span class="fmt-size">44 KB</span>
+        <span class="fmt-meta">有损压缩 · 不支持透明<br />透明区被填成白底，体积小很多</span>
+      </article>
+      <article class="fmt-card">
+        <span class="fmt-name">WebP · cat.webp</span>
+        <span class="thumb-box checker"><img src="assets/cat.webp" alt="WebP 格式的透明猫图" /></span>
+        <span class="fmt-size">39 KB</span>
+        <span class="fmt-meta">有损/无损都支持 · 支持透明<br />同画质下体积最小，现代浏览器都支持</span>
+      </article>
+      <article class="fmt-card">
+        <span class="fmt-name">GIF · cat-anim.gif</span>
+        <span class="thumb-box checker"><img src="assets/cat-anim.gif" alt="GIF 动画：橘猫上下浮动" /></span>
+        <span class="fmt-size">407 KB</span>
+        <span class="fmt-meta">256 色 · 支持动画 · 只有二值透明<br />颜色少、边缘容易锯齿，体积反而不小</span>
+      </article>
+      <article class="fmt-card">
+        <span class="fmt-name">SVG · logo.svg</span>
+        <span class="thumb-box"><img src="assets/logo.svg" alt="SVG 矢量图标：橙底白色尖括号" /></span>
+        <span class="fmt-size">1 KB</span>
+        <span class="fmt-meta">矢量 · 无限放大不糊<br />用代码描述图形，适合图标、logo</span>
+      </article>
+    </div>
+    <p class="obs"><b>观察：</b>同一张图，PNG 256 KB、JPG 44 KB、WebP 39 KB，肉眼几乎分不出画质。GIF 因为只有 256 色，渐变的橘色出现了色带，体积还最大。SVG 只有 1 KB，放大到 400% 边缘依旧锋利——因为它存的是路径不是像素。把浏览器窗口放大，对比一下 SVG 和 PNG 的边缘就能看出来。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">格式选用</code>
+      <span class="demo-title">什么时候用哪个</span>
+      <span class="demo-desc">背下来不如记住这张表</span>
+    </div>
+    <div class="demo-body" style="border-style:solid;background:#fff">
+      <span class="body-label">对照表</span>
+      <table class="fmt-table">
+        <thead>
+          <tr>
+            <th>格式</th>
+            <th>压缩</th>
+            <th>透明</th>
+            <th>动画</th>
+            <th>典型体积</th>
+            <th>用在哪</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span>JPG / JPEG</span></td>
+            <td>有损</td>
+            <td>不支持</td>
+            <td>不支持</td>
+            <td>44 KB</td>
+            <td>照片、商品图、色彩丰富的实物</td>
+          </tr>
+          <tr>
+            <td><span>PNG</span></td>
+            <td>无损</td>
+            <td>支持</td>
+            <td>不支持</td>
+            <td>256 KB</td>
+            <td>图标、截图、需要透明底的图</td>
+          </tr>
+          <tr>
+            <td><span>WebP</span></td>
+            <td>有损 / 无损</td>
+            <td>支持</td>
+            <td>支持</td>
+            <td>39 KB</td>
+            <td>网页里优先用它，体积比 JPG / PNG 都小</td>
+          </tr>
+          <tr>
+            <td><span>GIF</span></td>
+            <td>无损但只有 256 色</td>
+            <td>二值透明</td>
+            <td>支持</td>
+            <td>407 KB</td>
+            <td>老式表情包、简单循环动图</td>
+          </tr>
+          <tr>
+            <td><span>SVG</span></td>
+            <td>矢量，不失真</td>
+            <td>支持</td>
+            <td>支持（CSS 动画）</td>
+            <td>1 KB</td>
+            <td>logo、图标、图表、需要缩放的插画</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="obs"><b>观察：</b>选格式就看三个条件：要不要透明、要不要动画、是不是照片。照片走 JPG/WebP，透明图标走 PNG/SVG，动图优先 WebP 动图（GIF 是下策）。另外 JPG 每存一次都会再损失一点画质，反复编辑要留 PNG 原图。</p>
+  </article>
+
+  <!-- ==================== 03 透明图 ==================== -->
+  <h2 class="sec" id="transparent"><span class="num">03</span>透明图演示</h2>
+  <p class="sec-note">生成了一张透明背景的猫图，分别放到棋盘格和彩色渐变上验证。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">透明通道</code>
+      <span class="demo-title">PNG 放在彩色背景上</span>
+      <span class="demo-desc">背景透过来，说明是真的透明，不是白底</span>
+    </div>
+    <pre class="src"><code>&lt;div class="on-color"&gt;
+  &lt;img src="assets/cat.png" alt="透明底的橘猫" width="240" /&gt;
+&lt;/div&gt;</code></pre>
+    <div class="demo-body on-color">
+      <span class="body-label" style="background:#fff">渲染效果</span>
+      <img class="shot" src="assets/cat.png" alt="透明底的橘猫" width="240" style="margin:0 auto;border-radius:0" />
+    </div>
+    <p class="obs"><b>观察：</b>猫的周围没有任何白色方块，直接露出蓝绿到橙色的渐变，说明像素的 alpha 值真的是 0。如果这张图是白底 JPG，放上来就会带着一块扎眼的白方块。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">PNG vs JPG</code>
+      <span class="demo-title">同一张图，两种格式的差别</span>
+      <span class="demo-desc">左边 PNG 透明，右边 JPG 变白块</span>
+    </div>
+    <div class="demo-body">
+      <span class="body-label">渲染效果（同一渐变背景）</span>
+      <div class="compare">
+        <figure>
+          <span class="stage on-color"><img src="assets/cat.png" alt="透明 PNG" /></span>
+          <figcaption>cat.png · 透明通道保留，边缘干净</figcaption>
+        </figure>
+        <figure>
+          <span class="stage on-color"><img src="assets/cat.jpg" alt="白底 JPG" /></span>
+          <figcaption>cat.jpg · 透明区变白，出现白方块</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>右图能看到明显的白色矩形，因为 JPG 格式没有 alpha 通道，透明区域只能填成某个颜色（这里是白色）。这也解释了为什么抠完图一定要存 PNG 或 WebP，存 JPG 会让透明效果全废。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">怎么做的</code>
+      <span class="demo-title">这张透明图是怎么来的</span>
+      <span class="demo-desc">生图 + 脚本转格式，四个文件同源</span>
+    </div>
+    <div class="demo-body" style="border-style:solid;background:#fff">
+      <span class="body-label">制作过程</span>
+      <ol style="margin:6px 0;padding-left:24px;font-size:14.5px;line-height:2">
+        <li>用 AI 文生图生成一张透明背景的橘猫插画，得到 RGBA 图片。</li>
+        <li>用 Python 的 Pillow 裁掉四周多余透明边，缩放到 520 px 宽，存成 <code>cat.png</code>（保留 alpha）。</li>
+        <li>把透明区域铺上白色底，转存 <code>cat.jpg</code>，用来对比「透明丢失」。</li>
+        <li>直接转存 <code>cat.webp</code>（体积 39 KB，比 JPG 还小且保留透明）。</li>
+        <li>把同一张图做 4 帧上下浮动，合成动图 <code>cat-anim.gif</code>。</li>
+      </ol>
+      <p style="margin:12px 0 0;font-size:13.5px;color:#7b8698">四个文件都在 assets 目录里，可以用「查看图片信息」或右键属性对比文件大小和透明通道。</p>
+    </div>
+    <p class="obs"><b>观察：</b>「生成透明图」的关键是输出带 alpha 通道的 PNG，AI 生图、Photoshop 导出、抠图工具都能做到。存成别的格式前先确认目标格式支不支持透明：PNG 和 WebP 支持，JPG 一定不支持，GIF 只支持全透明或全不透明，没有半透明边缘。</p>
+  </article>
+
+  <!-- ==================== 04 CSS 图标 ==================== -->
+  <h2 class="sec" id="css-icon"><span class="num">04</span>纯 CSS 图标</h2>
+  <p class="sec-note">不用图片、不用图标字体，只用伪元素 ::before / ::after 拼图形。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">::before / ::after</code>
+      <span class="demo-title">十个 CSS 图标</span>
+      <span class="demo-desc">鼠标移上去有悬停效果</span>
+    </div>
+    <pre class="src"><code>/* 所有图标共用一块 34×34 的画布 */
+.icon { position: relative; width: 34px; height: 34px;
+        display: flex; align-items: center; justify-content: center; }
+
+/* 汉堡菜单：一条线 + box-shadow 复制出两条 */
+.icon-menu::before {
+  content: ""; width: 20px; height: 2px; border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+}
+
+/* 对勾：只画右边和下边的边框，再旋转 45 度 */
+.icon-check::before {
+  content: ""; width: 9px; height: 17px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(42deg);
+}
+
+/* 播放三角：用 border 拼三角形 */
+.icon-play::before {
+  content: ""; border-left: 15px solid currentColor;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <div class="icon-grid">
+        <div class="icon-item"><span class="icon icon-menu"></span><span class="icon-label">菜单</span></div>
+        <div class="icon-item"><span class="icon icon-close"></span><span class="icon-label">关闭</span></div>
+        <div class="icon-item"><span class="icon icon-check"></span><span class="icon-label">完成</span></div>
+        <div class="icon-item"><span class="icon icon-plus"></span><span class="icon-label">新增</span></div>
+        <div class="icon-item"><span class="icon icon-play"></span><span class="icon-label">播放</span></div>
+        <div class="icon-item"><span class="icon icon-arrow"></span><span class="icon-label">下一步</span></div>
+        <div class="icon-item"><span class="icon icon-search"></span><span class="icon-label">搜索</span></div>
+        <div class="icon-item"><span class="icon icon-download"></span><span class="icon-label">下载</span></div>
+        <div class="icon-item"><span class="icon icon-star"></span><span class="icon-label">收藏</span></div>
+        <div class="icon-item"><span class="icon icon-pin"></span><span class="icon-label">定位</span></div>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>图标都是 34×34 的空 span，图形全是伪元素画的，颜色统一用 currentColor，所以只要给父元素改 color，图标就跟着变色（大小也可以整体缩放）。要点：伪元素必须有 content:""（哪怕空字符串）才会渲染；.icon 要 position: relative，伪元素才能用 absolute 定位到中心。这种做法零请求、能随字号缩放，缺点是复杂图形写起来很啰嗦。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">图标 + 链接</code>
+      <span class="demo-title">把 CSS 图标放进按钮和列表</span>
+      <span class="demo-desc">图标是装饰，文字才是内容</span>
+    </div>
+    <pre class="src"><code>&lt;a class="icon-btn" href="#links"&gt;
+  &lt;span class="icon icon-download"&gt;&lt;/span&gt;
+  &lt;span&gt;去下载区&lt;/span&gt;
+&lt;/a&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <a class="icon-btn" href="#download">
+          <span class="icon icon-download"></span>
+          <span>去下载区</span>
+        </a>
+        <a class="icon-btn" href="#css-icon">
+          <span class="icon icon-star"></span>
+          <span>收藏本页</span>
+        </a>
+        <a class="icon-btn" href="#transparent">
+          <span class="icon icon-search"></span>
+          <span>看透明图</span>
+        </a>
+      </div>
+      <ul style="margin:16px 0 0;padding-left:0;list-style:none;font-size:14.5px;line-height:2.2">
+        <li><span class="icon icon-check" style="width:20px;height:20px;display:inline-flex;vertical-align:-4px"></span> <span>图标用行内元素包着，能和文字并排</span></li>
+        <li><span class="icon icon-plus" style="width:20px;height:20px;display:inline-flex;vertical-align:-4px"></span> <span>给图标改个 color 就能换配色</span></li>
+        <li><span class="icon icon-arrow" style="width:20px;height:20px;display:inline-flex;vertical-align:-4px"></span> <span>纯 CSS 图标不产生额外网络请求</span></li>
+      </ul>
+    </div>
+    <p class="obs"><b>观察：</b>图标作为装饰应该用空 span 承载，不要用 img 也没有 alt 负担；真正的可点击区域必须是 a 或 button，图标本身不该单独承担点击。图标和文字对齐靠 vertical-align 微调，这在行内布局里比 flex 更好用。</p>
+  </article>
+
+  <!-- ==================== 05 a 标签 ==================== -->
+  <h2 class="sec" id="links"><span class="num">05</span>a 标签的各种用法</h2>
+  <p class="sec-note">href 决定去哪，target 决定在哪打开，rel 决定安全策略。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">&lt;a href&gt;</code>
+      <span class="demo-title">最基础的链接</span>
+      <span class="demo-desc">href 是 hypertext reference，不写就不是链接</span>
+    </div>
+    <pre class="src"><code>&lt;a href="text.html"&gt;打开同目录的 text.html&lt;/a&gt;
+&lt;a href="https://gitee.com/zhang-chaoyang-2602/front"&gt;我的 Gitee 仓库&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果（点击试）</span>
+      <div class="link-row">
+        <span class="row-tag">相对路径</span>
+        <a href="text.html">打开同目录的 text.html</a>
+        <span class="row-note">href 指向同级目录下的文件</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">绝对地址</span>
+        <a href="https://gitee.com/zhang-chaoyang-2602/front" class="link link-external">我的 Gitee 仓库</a>
+        <span class="row-note">带协议 https:// 的完整地址</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>a 默认是行内元素、蓝色带下划线、鼠标变小手。href 是链接的灵魂，没有 href 的 a 只是一个普通行内容器，不能点也不能用键盘聚焦。相对路径以当前网页文件的目录为基准，这就是为什么必须起服务再访问——直接双击打开 html 时，文件协议的路径行为会不一样。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">target="_self"</code>
+      <span class="demo-title">当前窗口打开</span>
+      <span class="demo-desc">默认就是这个值，不写也一样</span>
+    </div>
+    <pre class="src"><code>&lt;a href="text.html" target="_self"&gt;在当前的标签页里打开 text.html&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果</span>
+      <div class="link-row">
+        <span class="row-tag">_self</span>
+        <a href="text.html" target="_self">在当前的标签页里打开 text.html</a>
+        <span class="row-note">点完当前页会被替换，按浏览器后退可以回来</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>_self 是 target 的默认值，所以平时写 a 都不用写它。它适合站内跳转——用户在站内逛，没必要每点一下都开新标签页。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">target="_blank"</code>
+      <span class="demo-title">新窗口 / 新标签页打开</span>
+      <span class="demo-desc">外链标配，记得配 rel="noopener noreferrer"</span>
+    </div>
+    <pre class="src"><code>&lt;a href="https://developer.mozilla.org/zh-CN/"
+   target="_blank" rel="noopener noreferrer"&gt;MDN 中文文档（新窗口）&lt;/a&gt;
+
+&lt;a href="text.html" target="_blank"&gt;在新标签页打开 text.html&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果（点了观察标签页）</span>
+      <div class="link-row">
+        <span class="row-tag">_blank + 外链</span>
+        <a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener noreferrer" class="link link-external">MDN 中文文档</a>
+        <span class="row-note">打开外部网站，原页面保留</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">_blank + 站内</span>
+        <a href="text.html" target="_blank" rel="noopener">在新标签页打开 text.html</a>
+        <span class="row-note">站内也可以开新窗口，看需求</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>点了以后浏览器多出一个标签页，原来这页还在。为什么必须加 rel="noopener"：被打开的页面能通过 window.opener 拿到原页面的引用，甚至把原页面跳去钓鱼站；noopener 会切断这个引用，noreferrer 顺带不发送来源信息。加 noopener 后 window.open 的返回值也会变成 null，这是正常现象。安全提示：外链一律加。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">锚点链接</code>
+      <span class="demo-title">跳到本页的某个位置</span>
+      <span class="demo-desc">href="#id"，页面不刷新，只滚动</span>
+    </div>
+    <pre class="src"><code>&lt;!-- 目标元素要有 id --&gt;
+&lt;h2 id="fmt"&gt;图片格式对比&lt;/h2&gt;
+
+&lt;!-- 跳到本页的 #fmt --&gt;
+&lt;a href="#fmt"&gt;去看图片格式对比&lt;/a&gt;
+
+&lt;!-- 跳到另一个页面的锚点 --&gt;
+&lt;a href="text.html#demo-p"&gt;去看 text.html 里的段落标签&lt;/a&gt;
+
+&lt;!-- 跳到页面最顶部（本页 main 上有 id="top"） --&gt;
+&lt;a href="#top"&gt;回到顶部&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果</span>
+      <div class="link-row">
+        <span class="row-tag">本页锚点</span>
+        <a href="#fmt">去看「图片格式对比」</a>
+        <span class="row-note">地址栏会变成 #fmt，页面平滑滚过去</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">跨页锚点</span>
+        <a href="text.html#demo-p">去看 text.html 里的 &lt;p&gt; 段落练习</a>
+        <span class="row-note">先打开 text.html，再定位到 #demo-p</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">回到顶部</span>
+        <a href="#top">↑ 回到本页顶部</a>
+        <span class="row-note">href="#top" 是约定俗成的写法</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>锚点靠 id 定位，不是 name。点完地址栏多出 #fmt，浏览器会把它滚到视口顶部，而且不会重新请求页面，所以速度是瞬时的。锚点也会进浏览器历史，后退能回去。本页每个演示卡的 id 都在，自己可以手动改地址栏试。滚动的丝滑效果来自 CSS 的 scroll-behavior: smooth。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">路径写法</code>
+      <span class="demo-title">相对 / 上级 / 根路径</span>
+      <span class="demo-desc">同一个文件，三种写法指向同一处</span>
+    </div>
+    <pre class="src"><code>&lt;a href="text.html"&gt;同级文件&lt;/a&gt;
+&lt;a href="./assets/作业说明.txt"&gt;当前目录下的 assets&lt;/a&gt;
+&lt;a href="../index.html"&gt;上一级目录的 index.html&lt;/a&gt;
+&lt;a href="/10-23/text.html"&gt;从网站根目录开始找&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果</span>
+      <div class="link-row">
+        <span class="row-tag">./ 同级</span>
+        <a href="./text.html">./text.html</a>
+        <span class="row-note">./ 可以省略，等价于 text.html</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">../ 上级</span>
+        <a href="../index.html">../index.html</a>
+        <span class="row-note">回到 front 根目录，那里有仓库首页</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">/ 根路径</span>
+        <a href="/10-23/text.html">/10-23/text.html</a>
+        <span class="row-note">以服务根目录为起点，双击打开 html 时会失效</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>相对路径相对「当前网页所在的目录」，../ 每多一个就往上退一级，/ 开头是从网站根目录算起，所以只有起了 http 服务才有效。部署到 Gitee Pages 后根路径会变成仓库根，写相对路径最不容易出问题——这也是本地能跑、线上也能跑的原因。</p>
+  </article>
+
+  <!-- ==================== 06 下载与协议 ==================== -->
+  <h2 class="sec" id="download"><span class="num">06</span>下载、邮件、电话</h2>
+  <p class="sec-note">除了跳转网页，a 还能触发下载和唤起本机应用。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">download</code>
+      <span class="demo-title">点击直接下载</span>
+      <span class="demo-desc">加 download 就不打开预览，直接存到本地</span>
+    </div>
+    <pre class="src"><code>&lt;!-- 不写值：用服务器上的原文件名下载 --&gt;
+&lt;a href="assets/作业说明.txt" download&gt;下载作业说明.txt&lt;/a&gt;
+
+&lt;!-- 写值：下载时重命名 --&gt;
+&lt;a href="assets/cat.png" download="透明猫贴纸.png"&gt;下载透明猫图（重命名为 透明猫贴纸.png）&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果（点一下，去下载文件夹看）</span>
+      <div class="link-row">
+        <span class="row-tag">download</span>
+        <a href="assets/作业说明.txt" download>下载 作业说明.txt</a>
+        <span class="row-note">文字文件，不写值就是原文件名</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">download="新名字"</span>
+        <a href="assets/cat.png" download="透明猫贴纸.png">下载透明猫图并重命名</a>
+        <span class="row-note">浏览器另存为「透明猫贴纸.png」</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">对比：不加 download</span>
+        <a href="assets/cat-anim.gif" target="_blank">打开 GIF（会直接在新标签页播放）</a>
+        <span class="row-note">图片、PDF、txt 浏览器能预览，默认就不下载</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>download 属性的作用是「提示浏览器另存为」，只在同源文件上生效——链接跨域时浏览器会忽略它（防止有人偷下别人的文件）。浏览器自己能预览的类型（图片、PDF、txt）不加 download 就会直接打开，加了才下载。Chrome 里下载会落到默认下载目录，不会弹保存对话框。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">mailto: / tel:</code>
+      <span class="demo-title">唤起邮件和拨号</span>
+      <span class="demo-desc">协议头决定交给哪个本机应用</span>
+    </div>
+    <pre class="src"><code>&lt;a href="mailto:2056814279@qq.com?subject=10-23 作业&amp;amp;body=老师好，这是作业链接："&gt;发邮件给老师&lt;/a&gt;
+&lt;a href="tel:10086"&gt;拨打 10086&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果（电脑上会唤起邮件客户端）</span>
+      <div class="link-row">
+        <span class="row-tag">mailto:</span>
+        <a href="mailto:2056814279@qq.com?subject=10-23作业&amp;body=老师好，这是10-23的作业：">发邮件给 2056814279@qq.com</a>
+        <span class="row-note">?subject= 预填标题，&amp;body= 预填正文</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">tel:</span>
+        <a href="tel:10086">拨打 10086</a>
+        <span class="row-note">手机上直接拨号，电脑上可能没反应</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>mailto 和 tel 属于 URL 协议（scheme），和 http、https 是一个级别的。点击后浏览器把请求交给系统默认程序处理：mailto 唤起 Outlook/邮件 App，tel 在手机上跳拨号盘。参数里的中文和空格最好做 URL 编码，不然个别客户端会乱码；多个收件人用逗号分隔。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">图片链接 / 按钮式链接</code>
+      <span class="demo-title">让图片和按钮也能点</span>
+      <span class="demo-desc">a 里面可以包 img，也可以被 CSS 打扮成按钮</span>
+    </div>
+    <pre class="src"><code>&lt;!-- 图片链接：a 包住 img --&gt;
+&lt;a href="text.html"&gt;
+  &lt;img src="assets/logo.svg" alt="去 text.html" width="80" /&gt;
+&lt;/a&gt;
+
+&lt;!-- 按钮式链接：a + CSS --&gt;
+&lt;a class="btn" href="text.html"&gt;查看文本标签练习&lt;/a&gt;</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px">
+        <a class="img-link" href="text.html" title="点击进入 text.html">
+          <img src="assets/logo.svg" alt="去 text.html" width="80" />
+        </a>
+        <a class="btn" href="text.html">查看文本标签练习</a>
+        <a class="btn-ghost" href="https://gitee.com/zhang-chaoyang-2602/front" target="_blank" rel="noopener noreferrer">打开 Gitee 仓库</a>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>a 里可以嵌套行内元素和图片，但不能再嵌套 a 或按钮。图片链接必须给 img 写 alt，因为读屏软件就是靠它判断这个链接指向哪里。按钮式链接只是 CSS 把 a 画成了按钮的样子：跳转页面用 a，提交表单、执行动作才用 button，这是两个标签的本质区别。注意 .btn 里我用了 !important 覆盖掉 a 的下划线和颜色，实际项目更推荐用 class 控制。</p>
+  </article>
+  <hr class="divider" />
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">禁用链接</code>
+      <span class="demo-title">不可点击的三种写法</span>
+      <span class="demo-desc">没有 href 最彻底，pointer-events 只是视觉禁用</span>
+    </div>
+    <pre class="src"><code>&lt;!-- 1. 不写 href：语义上就不是链接，无法聚焦、无法点击 --&gt;
+&lt;a&gt;当前不可用&lt;/a&gt;
+
+&lt;!-- 2. href="#"：能点，但会跳到页面顶部，还需要 JS 阻止默认行为 --&gt;
+&lt;a href="#"&gt;占位链接&lt;/a&gt;
+
+&lt;!-- 3. aria-disabled + CSS pointer-events：保留焦点但禁止点击 --&gt;
+&lt;a href="text.html" class="link-disabled" aria-disabled="true"&gt;已下架的入口&lt;/a&gt;</code></pre>
+    <div class="demo-body links">
+      <span class="body-label">渲染效果（试着点一下）</span>
+      <div class="link-row">
+        <span class="row-tag">无 href</span>
+        <a>当前不可用（不是链接）</a>
+        <span class="row-note">没有小手、不能 Tab 聚焦</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">href="#"</span>
+        <a href="#">占位链接（点了会回顶部）</a>
+        <span class="row-note">这是最常见的错误写法</span>
+      </div>
+      <div class="link-row">
+        <span class="row-tag">aria-disabled</span>
+        <a href="text.html" class="link-disabled" aria-disabled="true">已下架的入口</a>
+        <span class="row-note">灰色 + 禁止点击，但仍可 Tab 聚焦</span>
+      </div>
+    </div>
+    <p class="obs"><b>观察：</b>href="#" 看上去「点了没反应」，其实页面会跳回顶部（因为 # 是空锚点），地址栏还多个 #，这是新手最常见的坑——要么删掉 href，要么用 JS 阻止默认行为。pointer-events: none 只是让鼠标点不到，键盘 Tab 过去按回车照样能触发，所以真正要禁用必须同时处理键盘，或者直接不写 href。可访问性上，aria-disabled 是给读屏软件看的，CSS 只负责视觉。</p>
+  </article>
+
+  <!-- ==================== 07 链接状态 ==================== -->
+  <h2 class="sec" id="states"><span class="num">07</span>链接的四种状态</h2>
+  <p class="sec-note">浏览器用伪类区分「没点过 / 点过 / 悬停 / 按下」。</p>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">:link :visited :hover :active</code>
+      <span class="demo-title">状态伪类</span>
+      <span class="demo-desc">顺序要按 LVHA 写，否则前面的会被覆盖</span>
+    </div>
+    <pre class="src"><code>/* 顺序记忆：LoVe HAte —— link → visited → hover → active */
+a:link    { color: #0b6b63; }   /* 没访问过 */
+a:visited { color: #6b21a8; }   /* 浏览器历史里访问过 */
+a:hover   { color: #c2410c; }   /* 鼠标悬停 */
+a:active  { color: #7c2d12; }   /* 按下鼠标的那一瞬间 */
+
+/* 也可以用简写 a + 伪类，但注意 :link 只对带 href 的 a 生效 */</code></pre>
+    <div class="demo-body">
+      <span class="body-label">渲染效果</span>
+      <div class="state-demo" style="font-size:15px;line-height:2.2">
+        <a href="#states">没点过的链接（默认绿色）</a>
+        <a href="#states">点过之后变紫色（点一下再看，地址栏出现 #states 后算访问过）</a>
+      </div>
+      <p style="margin:14px 0 0;font-size:13.5px;color:#7b8698">本地服务下 :visited 的紫色可能因为浏览器缓存不明显，把链接点到别的锚点回头再看，颜色会变。悬停和按下用鼠标在自己点的瞬间就能看到。</p>
+    </div>
+    <p class="obs"><b>观察：</b>四个伪类里 :link 只匹配「有 href 且没访问过」的 a，没写 href 的 a 根本不会命中。:visited 出于隐私保护，浏览器只允许改颜色类属性，改字号、背景都不生效。顺序必须是 l → v → h → a，因为同样权重下后写的覆盖先写的，把 :hover 写在 :visited 前面会导致访问过的链接悬停时不变色。</p>
+  </article>
+
+  <article class="demo">
+    <div class="demo-head">
+      <code class="tag">小抄</code>
+      <span class="demo-title">a 标签属性速查</span>
+      <span class="demo-desc">写完对一遍，别漏属性</span>
+    </div>
+    <div class="demo-body" style="border-style:solid;background:#fff">
+      <span class="body-label">属性表</span>
+      <table class="fmt-table">
+        <thead>
+          <tr><th>属性</th><th>作用</th><th>本页位置</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span>href</span></td><td>目标地址，不写就不是链接</td><td><span>第 05 节</span></td></tr>
+          <tr><td><span>target="_self"</span></td><td>当前窗口打开（默认）</td><td><span>第 05 节</span></td></tr>
+          <tr><td><span>target="_blank"</span></td><td>新标签页打开</td><td><span>第 05 节</span></td></tr>
+          <tr><td><span>rel="noopener noreferrer"</span></td><td>切断 window.opener，防钓鱼</td><td><span>第 05 节</span></td></tr>
+          <tr><td><span>download</span></td><td>强制下载，可改名</td><td><span>第 06 节</span></td></tr>
+          <tr><td><span>title</span></td><td>悬停显示提示文字</td><td><span>图片链接处</span></td></tr>
+          <tr><td><span>href="#id"</span></td><td>页内锚点跳转</td><td><span>目录与第 05 节</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="obs"><b>观察：</b>href、target、download、rel、title 是 a 最常用的五个属性，其余的 hreflang、type、referrerpolicy 属于进阶，等做到多语言站或统计来源时再查。</p>
+  </article>
+
+  <footer class="page-foot">
+    <span>10-23 作业 · image-a.html · 计算机应用技术 2602 张朝阳</span>
+    <span>上一页：<a href="text.html">text.html 文本语义标签 →</a></span>
+  </footer>
+
+</main>
+
+</body>
+</html>
