@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 背景固定 background-attachment 练习：scroll / fixed / local，视差滚动 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,背景固定,background-attachment,视差,滚动,2636030220">
+    <meta name="description" content="CSS 背景固定与滚动练习，学号 2636030220">
+    <title>背景固定 background-attachment - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+
+        .wrap { max-width: 880px; margin: 0 auto; padding: 20px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .row { display: flex; flex-wrap: wrap; gap: 14px; }
+        .col { flex: 1 1 300px; }
+
+        /* ===== 1. 默认 scroll ===== */
+        .plain {
+            height: 120px;
+            border-radius: 6px;
+            border: 1px solid #e3e7ec;
+            /* 背景跟着元素本身移动，图片位置固定在元素的左上角 */
+            background-image: linear-gradient(135deg, #2f6fb5, #6bcb77);
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: scroll;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        /* ===== 2. 视差分区 fixed ===== */
+        .parallax {
+            position: relative;
+            min-height: 340px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            /* 关键：背景相对视口固定，页面滚动时图片不动，形成视差 */
+            background-attachment: fixed;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+        }
+        .parallax h3 { font-size: 22px; letter-spacing: 2px; }
+        .parallax p { font-size: 13px; opacity: .9; }
+
+        /* 用渐变当图片，复制时不需要额外素材 */
+        .p1 {
+            background-image:
+                radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .35), transparent 45%),
+                linear-gradient(135deg, #1f3f66, #2f6fb5 55%, #6bcb77);
+        }
+        .p2 {
+            background-image:
+                radial-gradient(circle at 25% 70%, rgba(255, 255, 255, .3), transparent 40%),
+                linear-gradient(120deg, #5b2c6f, #c0392b 60%, #e67e22);
+        }
+        .p3 {
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .35), transparent 50%),
+                linear-gradient(200deg, #0f4d33, #1f8a5b 50%, #8ec5ff);
+        }
+
+        /* 中间的普通内容区，用来看滚动效果 */
+        .content-block {
+            background: #fff;
+            padding: 28px 22px;
+            color: #333;
+        }
+        .content-block p { margin-bottom: 10px; font-size: 14px; }
+
+        /* ===== 3. local：跟着元素内容滚动 ===== */
+        .scroll-box {
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            background: #fff;
+        }
+        .scroll-inner {
+            min-height: 520px;
+            padding: 12px;
+            font-size: 13px;
+            color: #123;
+            /* 条纹背景，滚动时能看清背景是“跟着内容走”还是“钉在元素上” */
+            background-image: repeating-linear-gradient(0deg,
+                rgba(47, 111, 181, .18) 0 40px, rgba(47, 111, 181, 0) 40px 80px);
+            background-attachment: local;
+            background-repeat: repeat;
+        }
+        .scroll-inner .line { height: 40px; border-bottom: 1px dashed #cbd5e1; }
+
+        /* 对照组：scroll 模式 */
+        .scroll-inner.fixed-mode { background-attachment: scroll; }
+
+        /* ===== 4. hero ===== */
+        .hero {
+            height: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, .45), rgba(15, 23, 42, .45)),
+                linear-gradient(135deg, #1f5fa8, #6bcb77);
+            background-position: center;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        .hero h1 { color: #fff; }
+        .hero .note { color: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>背景固定 background-attachment</h1>
+        <p class="note">scroll / fixed / local 三种取值的区别，学号：2636030220</p>
+    </div>
+
+    <div class="wrap">
+        <div class="panel">
+            <h2>1. 默认值 scroll</h2>
+            <div class="plain">background-attachment: scroll</div>
+            <p class="note" style="margin-top:8px;">背景固定在<strong>元素自己的边框盒</strong>上，元素跟着页面滚，背景就跟着元素一起走。元素内部内容溢出滚动时，背景不会跟着内容动。</p>
+        </div>
+
+        <div class="panel">
+            <h2>2. fixed：相对视口固定</h2>
+            <p class="note">
+                <code>background-attachment: fixed</code> 把背景的参照系从元素换成<strong>浏览器视口</strong>：页面往下滚，元素在动，背景却停在原地，于是出现“抠一个窗口看后面大图”的视差效果。<br>
+                下面三段就是 fixed。滚动页面时注意：图片始终不动，只有文字和色块在移动。
+            </p>
+        </div>
+    </div>
+
+    <section class="parallax p1">
+        <div>
+            <h3>第一段 · 视差背景</h3>
+            <p>background-attachment: fixed</p>
+        </div>
+    </section>
+
+    <div class="content-block">
+        <p><strong>普通内容区：</strong>这里的背景是白色，滚动时正常跟随。上下两块 fixed 背景在视觉上停住，中间的白色内容滑过去，就看出了层次。</p>
+        <p>做视差页时，通常给每个分区设置 <code>min-height</code>、<code>background-size: cover</code>、<code>background-position: center</code>，再配 <code>fixed</code>，不需要 JS。</p>
+    </div>
+
+    <section class="parallax p2">
+        <div>
+            <h3>第二段 · 视差背景</h3>
+            <p>background-position: center center</p>
+        </div>
+    </section>
+
+    <div class="content-block">
+        <p><strong>注意：</strong><code>fixed</code> 时 <code>background-size: cover</code> 是按视口尺寸计算的，不是按元素尺寸。元素很宽或很窄时，图片的裁切范围会和平常不一样。</p>
+        <p>另外 iOS Safari 对 fixed 背景支持不稳定，经常退化成 scroll，移动端做视差建议改用 <code>position: fixed</code> 的独立图层或 <code>transform</code> 方案。</p>
+    </div>
+
+    <section class="parallax p3">
+        <div>
+            <h3>第三段 · 视差背景</h3>
+            <p>background-size: cover</p>
+        </div>
+    </section>
+
+    <div class="wrap">
+        <div class="panel">
+            <h2>3. local：跟着元素内容滚动</h2>
+            <p class="note">两个盒子里的内容一样，都是可滚动的长内容。左边用 <code>local</code>，右边用 <code>scroll</code>，滚动盒子内部对比背景条纹是否跟着走。</p>
+            <div class="row">
+                <div class="col">
+                    <div class="scroll-box">
+                        <div class="scroll-inner">
+                            <div class="line">第 1 行（local）</div>
+                            <div class="line">第 2 行</div>
+                            <div class="line">第 3 行</div>
+                            <div class="line">第 4 行</div>
+                            <div class="line">第 5 行</div>
+                            <div class="line">第 6 行</div>
+                            <div class="line">第 7 行</div>
+                            <div class="line">第 8 行</div>
+                            <div class="line">第 9 行</div>
+                            <div class="line">第 10 行</div>
+                            <div class="line">第 11 行</div>
+                            <div class="line">第 12 行</div>
+                        </div>
+                    </div>
+                    <p class="note">local：背景随内容一起滚，条纹和文字始终对得上。</p>
+                </div>
+                <div class="col">
+                    <div class="scroll-box">
+                        <div class="scroll-inner fixed-mode">
+                            <div class="line">第 1 行（scroll）</div>
+                            <div class="line">第 2 行</div>
+                            <div class="line">第 3 行</div>
+                            <div class="line">第 4 行</div>
+                            <div class="line">第 5 行</div>
+                            <div class="line">第 6 行</div>
+                            <div class="line">第 7 行</div>
+                            <div class="line">第 8 行</div>
+                            <div class="line">第 9 行</div>
+                            <div class="line">第 10 行</div>
+                            <div class="line">第 11 行</div>
+                            <div class="line">第 12 行</div>
+                        </div>
+                    </div>
+                    <p class="note">scroll：背景钉在盒子边框上，内容滚走了，背景没动。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>4. 三个取值对比</h2>
+            <p class="note">
+                <strong>scroll（默认）</strong>：背景参照元素边框盒，元素随页面滚动，背景随元素移动。<br>
+                <strong>fixed</strong>：背景参照视口，页面滚动时背景不动，做视差。<br>
+                <strong>local</strong>：背景参照元素内容，元素内部滚动时背景跟着内容一起滚。
+            </p>
+            <p class="note" style="margin-top:8px;">三者只影响“背景相对谁定位”，不改变元素尺寸和布局；滚动容器必须真的能滚动（<code>overflow: auto/scroll</code> + 固定高度），local 和 scroll 的差别才看得出来。</p>
+        </div>
+
+        <p class="note">学号：2636030220 张朝阳</p>
+    </div>
+</body>
+</html>

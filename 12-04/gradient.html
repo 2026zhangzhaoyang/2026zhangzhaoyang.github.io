@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 线性渐变 linear-gradient 练习：方向/角度、色标、中间点、硬过渡、重复渐变 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,渐变,linear-gradient,色标,中间点,2636030220">
+    <meta name="description" content="CSS 线性渐变练习，学号 2636030220">
+    <title>线性渐变 linear-gradient - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .item { width: 150px; }
+        .item p { font-size: 12px; color: #555; margin-top: 4px; }
+
+        /* 所有渐变方块的公共样式：渐变是 background-image，不是颜色 */
+        .bar {
+            height: 80px;
+            border-radius: 6px;
+            border: 1px solid #e3e7ec;
+        }
+
+        /* ===== 1. 方向与角度 ===== */
+        .deg0   { background-image: linear-gradient(0deg,   #2f6fb5, #6bcb77); } /* 从下往上 */
+        .deg45  { background-image: linear-gradient(45deg,  #2f6fb5, #6bcb77); } /* 左下 → 右上 */
+        .deg90  { background-image: linear-gradient(90deg,  #2f6fb5, #6bcb77); } /* 从左往右 */
+        .deg135 { background-image: linear-gradient(135deg, #2f6fb5, #6bcb77); } /* 左上 → 右下 */
+        .deg180 { background-image: linear-gradient(180deg, #2f6fb5, #6bcb77); } /* 从上往下 */
+        .deg270 { background-image: linear-gradient(270deg, #2f6fb5, #6bcb77); } /* 从右往左 */
+        .to-right      { background-image: linear-gradient(to right, #2f6fb5, #6bcb77); }
+        .to-bottom-right { background-image: linear-gradient(to bottom right, #2f6fb5, #6bcb77); }
+
+        /* ===== 2. 色标与位置 ===== */
+        .stops {
+            height: 80px;
+            border-radius: 6px;
+            /* 三个色标：0% 25% 100%，第二个颜色被“挤”到左边 */
+            background-image: linear-gradient(90deg, #ff6b6b 0%, #ffd93d 25%, #4d96ff 100%);
+        }
+        .stops-even {
+            height: 80px;
+            border-radius: 6px;
+            /* 不写位置时平均分配：0%、50%、100% */
+            background-image: linear-gradient(90deg, #ff6b6b, #ffd93d, #4d96ff);
+        }
+        .stops-hard {
+            height: 80px;
+            border-radius: 6px;
+            /* 同一位置放两个色标 → 没有过渡，直接切断 */
+            background-image: linear-gradient(90deg,
+                #ff6b6b 0 33.3%, #ffd93d 33.3% 66.6%, #4d96ff 66.6% 100%);
+        }
+
+        /* ===== 3. 中间点（color hint）===== */
+        .hint-a {
+            height: 80px;
+            border-radius: 6px;
+            background-image: linear-gradient(90deg, #ff6b6b, #4d96ff);
+        }
+        .hint-b {
+            height: 80px;
+            border-radius: 6px;
+            /* 红、蓝之间插一个 20% 的中间点：颜色变化提前，蓝色区域变大 */
+            background-image: linear-gradient(90deg, #ff6b6b, 20%, #4d96ff);
+        }
+        .hint-c {
+            height: 80px;
+            border-radius: 6px;
+            /* 中间点放到 80%：红色拖得很长，最后才快速变蓝 */
+            background-image: linear-gradient(90deg, #ff6b6b, 80%, #4d96ff);
+        }
+
+        /* ===== 4. 不同颜色体系混用 ===== */
+        .rainbow {
+            height: 80px;
+            border-radius: 6px;
+            /* hsl 色相从 0 转到 360，正好是一圈彩虹 */
+            background-image: linear-gradient(90deg,
+                hsl(0 80% 55%), hsl(60 80% 55%), hsl(120 80% 55%),
+                hsl(180 80% 55%), hsl(240 80% 55%), hsl(300 80% 55%), hsl(360 80% 55%));
+        }
+        .fade-transparent {
+            height: 80px;
+            border-radius: 6px;
+            color: #123;
+            font-size: 13px;
+            padding: 8px 12px;
+            /* rgba 的 Alpha 从 1 到 0：右侧完全透明，露出白色卡片底 */
+            background-image: linear-gradient(90deg, rgba(31, 95, 168, 1), rgba(31, 95, 168, 0));
+        }
+        .fade-named {
+            height: 80px;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+            padding: 8px 12px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+            /* 关键字 + HEX + rgb 混用，浏览器最终都换算成同一个颜色模型 */
+            background-image: linear-gradient(135deg, tomato 0%, #f1c40f 50%, rgb(41, 128, 185) 100%);
+        }
+
+        /* ===== 5. 重复线性渐变 ===== */
+        .stripe {
+            height: 80px;
+            border-radius: 6px;
+            /* 0 10px 是一段色标区间，10px 20px 是另一段，然后整段重复 */
+            background-image: repeating-linear-gradient(45deg,
+                #2f6fb5 0 10px, #eef3f9 10px 20px);
+        }
+        .zebra {
+            height: 80px;
+            border-radius: 6px;
+            background-image: repeating-linear-gradient(0deg,
+                #ffffff 0 24px, #e8eef6 24px 48px);
+            border: 1px solid #e3e7ec;
+        }
+        .progress-track {
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #e6ebf2;
+        }
+        .progress-fill {
+            width: 72%;
+            height: 100%;
+            /* 多层背景：上层是斜纹，下层是渐变底色 */
+            background-image:
+                repeating-linear-gradient(45deg,
+                    rgba(255, 255, 255, .25) 0 10px, rgba(255, 255, 255, 0) 10px 20px),
+                linear-gradient(90deg, #2f6fb5, #6bcb77);
+        }
+
+        /* ===== 6. 综合示例 ===== */
+        .card {
+            width: 260px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e3e7ec;
+            background: #fff;
+        }
+        .card-cover {
+            height: 110px;
+            /* 渐变 + 硬过渡做色带，模拟插画封面 */
+            background-image:
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .7), transparent 45%),
+                linear-gradient(120deg, #1f3f66 0 45%, #4d96ff 45% 100%);
+        }
+        .card-body { padding: 12px; font-size: 13px; }
+        .btn {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 13px;
+            border: 0;
+            background-image: linear-gradient(135deg, #ff6b6b, #e67e22);
+        }
+    </style>
+</head>
+<body>
+    <h1>线性渐变 linear-gradient</h1>
+    <p class="note">渐变是“图片”，要写在 background-image（或简写 background）里，不能写进 background-color。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 语法与方向</h2>
+        <p class="note">语法：<code>linear-gradient(方向, 色标1, 色标2, ...)</code>。方向可以写 <code>to right</code> 这类关键字，也可以写角度。</p>
+        <div class="row">
+            <div class="item"><div class="bar deg0"></div><p>0deg：从下往上</p></div>
+            <div class="item"><div class="bar deg90"></div><p>90deg：从左往右</p></div>
+            <div class="item"><div class="bar deg180"></div><p>180deg：从上往下</p></div>
+            <div class="item"><div class="bar deg270"></div><p>270deg：从右往左</p></div>
+            <div class="item"><div class="bar deg45"></div><p>45deg：左下 → 右上</p></div>
+            <div class="item"><div class="bar deg135"></div><p>135deg：左上 → 右下</p></div>
+            <div class="item"><div class="bar to-right"></div><p>to right</p></div>
+            <div class="item"><div class="bar to-bottom-right"></div><p>to bottom right</p></div>
+        </div>
+        <p class="note">角度是顺时针算的：0deg 指向正上方，90deg 指向右，180deg 指向下。关键字和角度不能混着写，<code>to right 45deg</code> 是无效值。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 色标与位置</h2>
+        <div class="row">
+            <div class="item" style="width:280px;">
+                <div class="stops"></div>
+                <p>#ff6b6b 0%、#ffd93d 25%、#4d96ff 100%</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="stops-even"></div>
+                <p>只写颜色：三个色标自动均分</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="stops-hard"></div>
+                <p>同一位置两个色标：硬过渡（切块）</p>
+            </div>
+        </div>
+        <p class="note">色标 = 颜色 + 位置。位置用百分比或长度，表示这个颜色出现在整条渐变线的哪个位置；省略时浏览器在所有色标之间平均分配。同一个位置放两个颜色，中间没有过渡区，就得到干净的色块边界。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 中间点（color hint）</h2>
+        <div class="row">
+            <div class="item" style="width:280px;">
+                <div class="hint-a"></div>
+                <p>红 → 蓝，默认中点 50%</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="hint-b"></div>
+                <p>红, 20%, 蓝：中点提前</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="hint-c"></div>
+                <p>红, 80%, 蓝：中点推后</p>
+            </div>
+        </div>
+        <p class="note">中间点只写一个位置、不写颜色（如 <code>linear-gradient(90deg, red, 20%, blue)</code>），用来指定两种颜色“各占一半”的分界落在哪里。位置小于 50%，后面的颜色更早出现；大于 50%，前面的颜色拖得更长。中间点必须夹在两个色标之间，单独写在开头或结尾无效。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 不同颜色体系的使用</h2>
+        <div class="row">
+            <div class="item" style="width:280px;">
+                <div class="rainbow"></div>
+                <p>hsl() 色相转一圈</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="fade-transparent">Alpha 从 1 到 0</div>
+                <p>rgba() 做淡出遮罩</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="fade-named">tomato → #f1c40f → rgb()</div>
+                <p>关键字 / HEX / rgb 混用</p>
+            </div>
+        </div>
+        <p class="note">渐变里可以随意混用颜色体系，浏览器会统一换算。<strong>半透明色标</strong>是渐变最有用的技巧之一：结尾用 <code>rgba(颜色, 0)</code> 或 <code>transparent</code>，就能让背景自然淡出，做图片压暗层、文字可读性遮罩都靠它。<br>注意 <code>transparent</code> 在部分旧浏览器里按“透明黑”处理，渐变的中间段可能发灰，需要精确控制时优先写 <code>rgba(同色, 0)</code>。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. 重复线性渐变 repeating-linear-gradient</h2>
+        <div class="row">
+            <div class="item" style="width:280px;">
+                <div class="stripe"></div>
+                <p>45deg 斜纹：0 10px / 10px 20px</p>
+            </div>
+            <div class="item" style="width:280px;">
+                <div class="zebra"></div>
+                <p>0deg 斑马纹：24px 一条</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:10px;">每个色标写“起点 终点”（如 <code>#2f6fb5 0 10px</code>），一段图案画完后自动重复铺满整个盒子，常用来做条纹背景、进度条纹理。</p>
+        <div class="progress-track" style="margin-top:10px;">
+            <div class="progress-fill"></div>
+        </div>
+        <p class="note" style="margin-top:6px;">进度条 = 斜纹层 + 渐变底色层，两层背景逗号隔开，上层写在前。</p>
+    </div>
+
+    <div class="panel">
+        <h2>6. 综合示例</h2>
+        <div class="row">
+            <div class="card">
+                <div class="card-cover"></div>
+                <div class="card-body">
+                    <strong>渐变封面卡片</strong>
+                    <p class="note">径向光斑 + 线性硬过渡色带叠加。</p>
+                </div>
+            </div>
+            <div class="item" style="width:260px;">
+                <button class="btn">渐变按钮</button>
+                <p class="note" style="margin-top:10px;">按钮用 <code>135deg</code> 双色渐变，比纯色更有层次，注意文字要保持对比度。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>7. 书写注意</h2>
+        <p class="note">
+            ① 渐变属于 image，不能赋给 <code>background-color</code>，否则整条声明失效。<br>
+            ② 至少要两个色标，只有一个颜色不构成渐变。<br>
+            ③ 老式写法 <code>-webkit-linear-gradient(left, ...)</code> 的方向参数和标准不同（left 表示起点在左），现在统一用 <code>to right</code> 或角度，不必再加前缀。<br>
+            ④ 渐变在浏览器里是实时计算的，长列表里大量使用会略微增加绘制开销。
+        </p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

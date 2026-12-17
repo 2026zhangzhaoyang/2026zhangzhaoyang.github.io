@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 背景基础：background-color / image / repeat / size / position / attachment / clip / origin / 简写 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,背景,background,颜色,rgba,hsl,2636030220">
+    <meta name="description" content="CSS 背景设置练习，学号 2636030220">
+    <title>背景设置 background - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* 内联 SVG 小图：120×80 的四色块，有真实固有尺寸，auto / cover / contain 才有区别 */
+        :root {
+            --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='60' height='40' fill='%23ff6b6b'/%3E%3Crect x='60' width='60' height='40' fill='%23ffd93d'/%3E%3Crect y='40' width='60' height='40' fill='%236bcb77'/%3E%3Crect x='60' y='40' width='60' height='40' fill='%234d96ff'/%3E%3C/svg%3E");
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .item { width: 200px; }
+        .item p { font-size: 12px; color: #555; margin-top: 4px; }
+
+        /* 演示用的“小图”：用渐变画成四色方块，不依赖外部图片文件 */
+        .demo {
+            height: 90px;
+            border-radius: 6px;
+            background-color: #eef3f9;
+            background-image: linear-gradient(135deg,
+                #ff6b6b 0 25%, #ffd93d 25% 50%, #6bcb77 50% 75%, #4d96ff 75% 100%);
+        }
+
+        /* ===== 1. 背景颜色与颜色体系 ===== */
+        .swatch {
+            width: 150px;
+            height: 64px;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+            font-size: 12px;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+            border: 1px solid #dcdfe3;
+        }
+        .c-keyword { background-color: tomato; }
+        .c-hex { background-color: #2f6fb5; }
+        .c-rgb { background-color: rgb(47 111 181); }
+        .c-rgba { background-color: rgba(47, 111, 181, .45); color: #123; text-shadow: none; }
+        .c-hsl { background-color: hsl(210 65% 45%); }
+        .c-hsla { background-color: hsla(210 65% 45% / .45); color: #123; text-shadow: none; }
+        .c-transparent { background-color: transparent; border: 1px dashed #94a3b8; color: #555; text-shadow: none; }
+
+        /* ===== 2. 背景图片与多图叠加 ===== */
+        .multi {
+            height: 110px;
+            border-radius: 6px;
+            background-image:
+                linear-gradient(rgba(31, 95, 168, .5), rgba(31, 95, 168, .5)),
+                linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77);
+        }
+        .multi-note { font-size: 12px; color: #444; padding: 8px 12px; }
+
+        /* ===== 3. 平铺 background-repeat ===== */
+        .repeat-box {
+            width: 210px;
+            height: 100px;
+            border-radius: 6px;
+            background-color: #eef3f9;
+            background-image: var(--tile);
+            background-size: 60px 40px;   /* 一张图缩小后平铺，方向看得更清楚 */
+        }
+        .r-repeat { background-repeat: repeat; }
+        .r-x { background-repeat: repeat-x; }
+        .r-y { background-repeat: repeat-y; }
+        .r-no { background-repeat: no-repeat; }
+
+        /* ===== 4. 背景尺寸 background-size ===== */
+        .size-box {
+            width: 210px;
+            height: 100px;
+            border: 1px dashed #a9bdd2;
+            border-radius: 6px;
+            background-color: #eef3f9;
+            background-image: var(--tile);
+            background-repeat: no-repeat;
+        }
+        .s-auto { background-size: auto; }        /* 图片原始尺寸 120×80 */
+        .s-100 { background-size: 100% 100%; }    /* 拉伸铺满，比例会变形 */
+        .s-cover { background-size: cover; }      /* 铺满，多余裁掉，不变形 */
+        .s-contain { background-size: contain; }  /* 完整显示，可能留白 */
+        .s-length { background-size: 70px 70px; } /* 具体宽高 */
+
+        /* ===== 5. 背景位置 background-position ===== */
+        .pos-box {
+            width: 210px;
+            height: 100px;
+            border-radius: 6px;
+            background-color: #eef3f9;
+            background-image: var(--tile);
+            background-repeat: no-repeat;
+            background-size: auto;   /* 120×80，比容器小，位置变化才看得出来 */
+        }
+        .p-left { background-position: left top; }
+        .p-center { background-position: center center; }
+        .p-right { background-position: right bottom; }
+        .p-length { background-position: 20px 30px; }
+        .p-percent { background-position: 25% 75%; }
+        .p-four { background-position: right 15px bottom 10px; }
+
+        /* ===== 6. 背景固定（详见 scroll.html）===== */
+        .attach-box {
+            height: 80px;
+            border-radius: 6px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            font-size: 13px;
+            background-image: linear-gradient(135deg, #1f5fa8, #6bcb77);
+            background-attachment: scroll;
+        }
+
+        /* ===== 7. 裁剪 background-clip 与原点 background-origin ===== */
+        .clip-box {
+            width: 190px;
+            height: 90px;
+            padding: 10px;
+            border: 10px dashed #94a3b8;
+            background-color: #2f6fb5;
+            background-image: linear-gradient(135deg, #ffd93d, #ff6b6b);
+            color: #fff;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .clip-border { background-clip: border-box; }   /* 默认：铺到边框外沿 */
+        .clip-padding { background-clip: padding-box; } /* 铺到内边距外沿，边框区域没有背景 */
+        .clip-content { background-clip: content-box; } /* 只铺内容区 */
+        .clip-text {
+            width: auto;
+            height: auto;
+            padding: 0;
+            border: 0;
+            font-size: 40px;
+            font-weight: 700;
+            color: transparent;                 /* 文字本身透明，露出下面的背景 */
+            background-image: linear-gradient(90deg, #ff6b6b, #ffd93d, #4d96ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            display: inline-block;
+        }
+        .origin-box {
+            width: 190px;
+            height: 90px;
+            padding: 10px;
+            border: 10px dashed #94a3b8;
+            background-color: #eef3f9;
+            background-image: linear-gradient(135deg, #4d96ff 0 25%, #6bcb77 25% 50%, #ffd93d 50% 75%, #ff6b6b 75% 100%);
+            background-size: 50px 50px;
+            background-repeat: no-repeat;
+        }
+        .o-border { background-origin: border-box; }
+        .o-padding { background-origin: padding-box; }   /* 默认值 */
+        .o-content { background-origin: content-box; }
+
+        /* ===== 8. 简写 background ===== */
+        .shorthand-gradient {
+            height: 100px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #1f5fa8, #6bcb77) no-repeat center / cover;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <h1>背景设置 background</h1>
+    <p class="note">背景属于盒子的“装饰层”，不占空间。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 背景颜色与颜色体系</h2>
+        <p class="note">background-color 只认颜色，不认图片。同一颜色可以用关键字、HEX、rgb()、rgba()、hsl()、hsla()、transparent 等多种体系表示。</p>
+        <div class="row">
+            <div class="swatch c-keyword">tomato 关键字</div>
+            <div class="swatch c-hex">#2f6fb5</div>
+            <div class="swatch c-rgb">rgb(47 111 181)</div>
+            <div class="swatch c-rgba">rgba(47,111,181,.45)</div>
+            <div class="swatch c-hsl">hsl(210 65% 45%)</div>
+            <div class="swatch c-hsla">hsla(210 65% 45% / .45)</div>
+            <div class="swatch c-transparent">transparent</div>
+        </div>
+        <p class="note">前四种写的是同一个蓝色。rgba / hsla 的第四个参数是 Alpha 透明度，0 全透明、1 不透明；transparent 等于 rgba(0,0,0,0)，常用来做透明占位。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 背景图片 background-image</h2>
+        <div class="item" style="width:100%;">
+            <div class="multi"></div>
+            <p class="note">多张背景图用逗号分隔，<strong>写在最前面的在最上层</strong>。这里上层是一层半透明蓝色渐变，下层是彩色渐变，就得到一张压暗的底图。渐变也是“图片”，所以只能用在 background-image 上。</p>
+        </div>
+        <p class="note">图片地址默认相对于当前 HTML 文件；可以写相对路径、绝对路径或网络地址。图片加载失败时，会露出 background-color 兜底。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 平铺 background-repeat</h2>
+        <div class="row">
+            <div class="item">
+                <div class="repeat-box r-repeat"></div>
+                <p>repeat：横竖都平铺（默认）</p>
+            </div>
+            <div class="item">
+                <div class="repeat-box r-x"></div>
+                <p>repeat-x：只在水平方向平铺</p>
+            </div>
+            <div class="item">
+                <div class="repeat-box r-y"></div>
+                <p>repeat-y：只在垂直方向平铺</p>
+            </div>
+            <div class="item">
+                <div class="repeat-box r-no"></div>
+                <p>no-repeat：不平铺，只显示一张</p>
+            </div>
+        </div>
+        <p class="note">还有 space（图片之间留等宽空隙）和 round（拉伸图片使整数张铺满），兼容性和实际效果都不如上面四种常用。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 背景尺寸 background-size</h2>
+        <div class="row">
+            <div class="item">
+                <div class="size-box s-auto"></div>
+                <p>auto：图片原始大小</p>
+            </div>
+            <div class="item">
+                <div class="size-box s-100"></div>
+                <p>100% 100%：宽高都拉满</p>
+            </div>
+            <div class="item">
+                <div class="size-box s-cover"></div>
+                <p>cover：铺满盒子，超出裁掉</p>
+            </div>
+            <div class="item">
+                <div class="size-box s-contain"></div>
+                <p>contain：完整放进盒子</p>
+            </div>
+            <div class="item">
+                <div class="size-box s-length"></div>
+                <p>70px 70px：指定宽高</p>
+            </div>
+        </div>
+        <p class="note">只写一个值时，第二个值默认 auto，按比例缩放。cover 保证铺满但会裁切，contain 保证完整但可能留白——全屏 Banner 一般用 cover。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. 背景位置 background-position</h2>
+        <div class="row">
+            <div class="item">
+                <div class="pos-box p-left"></div>
+                <p>left top</p>
+            </div>
+            <div class="item">
+                <div class="pos-box p-center"></div>
+                <p>center center</p>
+            </div>
+            <div class="item">
+                <div class="pos-box p-right"></div>
+                <p>right bottom</p>
+            </div>
+            <div class="item">
+                <div class="pos-box p-length"></div>
+                <p>20px 30px（左上角为原点）</p>
+            </div>
+            <div class="item">
+                <div class="pos-box p-percent"></div>
+                <p>25% 75%</p>
+            </div>
+            <div class="item">
+                <div class="pos-box p-four"></div>
+                <p>right 15px bottom 10px（四值写法）</p>
+            </div>
+        </div>
+        <p class="note">完整的位置规则（百分比怎么算、负值、四值语法）在 positionn.html 里单独练习。</p>
+    </div>
+
+    <div class="panel">
+        <h2>6. 背景固定 background-attachment</h2>
+        <div class="attach-box">background-attachment: scroll（默认，跟着元素一起滚）</div>
+        <p class="note">另外两个值是 fixed（相对视口固定，做视差）和 local（跟着元素内容滚动），在 scroll.html 里练习。</p>
+    </div>
+
+    <div class="panel">
+        <h2>7. 背景裁剪 background-clip 与原点 background-origin</h2>
+        <div class="row">
+            <div class="item" style="width:190px;">
+                <div class="clip-box clip-border">border-box</div>
+                <p>铺到边框外沿（默认）</p>
+            </div>
+            <div class="item" style="width:190px;">
+                <div class="clip-box clip-padding">padding-box</div>
+                <p>铺到内边距外沿，边框处没有背景</p>
+            </div>
+            <div class="item" style="width:190px;">
+                <div class="clip-box clip-content">content-box</div>
+                <p>只铺内容区</p>
+            </div>
+        </div>
+        <p class="note">background-clip: text 可以做出渐变文字，但必须把文字颜色设为透明，并且要带 -webkit- 前缀：</p>
+        <p><span class="clip-text">渐变文字</span></p>
+        <div class="row" style="margin-top:12px;">
+            <div class="item" style="width:190px;">
+                <div class="origin-box o-border"></div>
+                <p>background-origin: border-box</p>
+            </div>
+            <div class="item" style="width:190px;">
+                <div class="origin-box o-padding"></div>
+                <p>padding-box（默认）</p>
+            </div>
+            <div class="item" style="width:190px;">
+                <div class="origin-box o-content"></div>
+                <p>content-box</p>
+            </div>
+        </div>
+        <p class="note">clip 决定“画到哪为止”，origin 决定“从哪里开始算位置”，两者常和 background-position 一起出现。</p>
+    </div>
+
+    <div class="panel">
+        <h2>8. 简写 background</h2>
+        <div class="shorthand-gradient">background: linear-gradient(...) no-repeat center / cover;</div>
+        <p class="note" style="margin-top:8px;">
+            简写的顺序不严格，但 <code>background-size</code> 必须紧跟在 <code>background-position</code> 后面，并用 <code>/</code> 隔开。省略的值会恢复成初始值，所以写了简写就别再指望前面的单属性还留着。
+        </p>
+        <p class="note">推荐习惯：<code>background: 颜色 图片 重复 位置/尺寸 固定;</code></p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

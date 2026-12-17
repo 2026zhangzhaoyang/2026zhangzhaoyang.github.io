@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 背景位置 background-position 练习：关键字、百分比、长度、四值语法、负值、多背景定位 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,背景位置,background-position,百分比,雪碧图,2636030220">
+    <meta name="description" content="CSS 背景位置练习，学号 2636030220">
+    <title>背景位置 background-position - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .item p { font-size: 12px; color: #555; margin-top: 4px; }
+
+        /* 演示“图片”：四角四种颜色，方向一眼能看出来 */
+        .box {
+            width: 190px;
+            height: 110px;
+            border-radius: 6px;
+            border: 1px dashed #a9bdd2;
+            background-color: #f8fafc;
+            background-image: linear-gradient(135deg,
+                #ff6b6b 0 25%, #ffd93d 25% 50%, #6bcb77 50% 75%, #4d96ff 75% 100%);
+            background-repeat: no-repeat;
+            background-size: 60px 60px;
+        }
+
+        /* ===== 1. 关键字 ===== */
+        .k-lt { background-position: left top; }
+        .k-cc { background-position: center center; }
+        .k-rb { background-position: right bottom; }
+        .k-c  { background-position: center; }        /* 只写一个：另一个默认 center */
+        .k-right { background-position: right; }      /* 垂直方向居中 */
+
+        /* ===== 2. 百分比 ===== */
+        .p-00  { background-position: 0% 0%; }
+        .p-50  { background-position: 50% 50%; }
+        .p-100 { background-position: 100% 100%; }
+        .p-25  { background-position: 25% 25%; }
+        .p-80  { background-position: 80% 20%; }
+
+        /* ===== 3. 长度 ===== */
+        .l-px   { background-position: 20px 30px; }
+        .l-neg  { background-position: -20px -10px; }
+        .l-calc { background-position: calc(100% - 15px) calc(100% - 15px); }
+
+        /* ===== 4. 四值语法 ===== */
+        .four-a { background-position: right 20px top 10px; }
+        .four-b { background-position: left 15px bottom 15px; }
+
+        /* ===== 5. 多背景分别定位 ===== */
+        .multi {
+            width: 260px;
+            height: 130px;
+            border-radius: 6px;
+            border: 1px dashed #a9bdd2;
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(135deg, #ff6b6b, #ffd93d),
+                linear-gradient(135deg, #4d96ff, #6bcb77);
+            background-repeat: no-repeat, no-repeat;
+            background-size: 70px 70px, 90px 50px;
+            /* 第一张左上，第二张右下，两组值按顺序对应两张图 */
+            background-position: left 10px top 10px, right 10px bottom 10px;
+        }
+
+        /* ===== 6. 综合：头像徽标定位 ===== */
+        .avatar-wrap {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 10px 0 26px 10px;
+        }
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+            background-color: #dbe6f2;
+            /* 内联 SVG 当头像图：200×200，cover + center 保证不变形、居中 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23dbe6f2'/%3E%3Ccircle cx='100' cy='76' r='38' fill='%23ffd0a8'/%3E%3Cpath d='M36 200c0-38 29-68 64-68s64 30 64 68z' fill='%232f6fb5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+        .badge {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #fff;
+            /* 小图标也用背景图，靠 position 和 size 把它摆正 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23ffd93d'/%3E%3Cpath d='M20 9l3.4 7.4 8 .7-6.1 5.3 1.9 7.9L20 26.2 12.8 30l1.9-7.9-6.1-5.3 8-.7z' fill='%23e67e22'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 22px 22px;
+            border: 2px solid #fff;
+        }
+    </style>
+</head>
+<body>
+    <h1>背景位置 background-position</h1>
+    <p class="note">语法：<code>background-position: 水平位置 垂直位置</code>，先横后竖。演示方块 60×60，容器 190×110，方便看清位置变化。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 关键字定位</h2>
+        <div class="row">
+            <div class="item"><div class="box k-lt"></div><p>left top</p></div>
+            <div class="item"><div class="box k-cc"></div><p>center center</p></div>
+            <div class="item"><div class="box k-rb"></div><p>right bottom</p></div>
+            <div class="item"><div class="box k-c"></div><p>center（只写一个，竖着也居中）</p></div>
+            <div class="item"><div class="box k-right"></div><p>right（垂直方向默认 center）</p></div>
+        </div>
+        <p class="note">水平关键字：left / center / right；垂直关键字：top / center / bottom。关键字顺序不敏感，<code>top left</code> 和 <code>left top</code> 等价；只写一个值时，另一个方向自动取 center。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 百分比定位</h2>
+        <div class="row">
+            <div class="item"><div class="box p-00"></div><p>0% 0%（等于 left top）</p></div>
+            <div class="item"><div class="box p-50"></div><p>50% 50%（等于 center）</p></div>
+            <div class="item"><div class="box p-100"></div><p>100% 100%（等于 right bottom）</p></div>
+            <div class="item"><div class="box p-25"></div><p>25% 25%</p></div>
+            <div class="item"><div class="box p-80"></div><p>80% 20%</p></div>
+        </div>
+        <p class="note">
+            百分比的算法不是“从左上角偏移多少”，而是<strong>对齐</strong>：图片自身 25% 的那个点，对准容器 25% 的那个点。<br>
+            所以 0% 是左（上）边对齐，100% 是右（下）边对齐，50% 居中。容器和图片尺寸不同也能精确对齐，这正是百分比定位比 px 更好用的地方。
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 长度定位</h2>
+        <div class="row">
+            <div class="item"><div class="box l-px"></div><p>20px 30px：距左 20、距上 30</p></div>
+            <div class="item"><div class="box l-neg"></div><p>-20px -10px：往左上超出，被裁掉</p></div>
+            <div class="item"><div class="box l-calc"></div><p>calc(100% - 15px) 距右下各 15px</p></div>
+        </div>
+        <p class="note">长度值以容器的 <strong>padding box 左上角</strong>为原点，向右、向下为正。负值会把图片往左上推，超出部分直接裁掉——雪碧图取图标就是靠负值移动大图。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 四值语法</h2>
+        <div class="row">
+            <div class="item"><div class="box four-a"></div><p>right 20px top 10px</p></div>
+            <div class="item"><div class="box four-b"></div><p>left 15px bottom 15px</p></div>
+        </div>
+        <p class="note">想“离右边 20px、离上边 10px”时，两值写法做不到，必须用四值：<code>关键字 + 偏移量</code> 成对出现，先写水平、再写垂直。现代浏览器都支持，老版本 IE 不支持。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. 多背景各自定位</h2>
+        <div class="multi"></div>
+        <p class="note" style="margin-top:8px;">多张背景图的 <code>background-image / repeat / size / position</code> 都用逗号分隔，<strong>按顺序一一对应</strong>。这里第一张 70×70 在左上，第二张 90×50 在右下。数量不一致时，多出来的值会循环复用。</p>
+    </div>
+
+    <div class="panel">
+        <h2>6. 综合：头像与徽标</h2>
+        <div class="avatar-wrap">
+            <div class="avatar"></div>
+            <div class="badge"></div>
+        </div>
+        <p class="note">头像用 <code>background-position: center</code> + <code>background-size: cover</code> 保证人脸居中且不变形；徽标是绝对定位的小圆，内部图标再用背景图居中摆放。实际项目里换成真人照片和 PNG 图标即可。</p>
+    </div>
+
+    <div class="panel">
+        <h2>7. 常见问题</h2>
+        <p class="note">
+            ① 只写一个值时，第二个值默认 center，不是 top。<br>
+            ② 百分比不是偏移量，写 100% 是右对齐，不是“向右移 100%”。<br>
+            ③ 图片没有平铺时才能看清位置；如果 <code>background-repeat</code> 是默认的 repeat，位置变化会被铺满的图案掩盖。<br>
+            ④ <code>background-position</code> 受 <code>background-origin</code> 影响：默认从 padding box 算起，改成 content-box 后原点会内移。
+        </p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 阴影练习：box-shadow 外阴影/内阴影/多重阴影、text-shadow、filter: drop-shadow -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,阴影,box-shadow,text-shadow,内阴影,2636030220">
+    <meta name="description" content="CSS 盒子阴影与文字阴影练习，学号 2636030220">
+    <title>阴影 shadow - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+        .item { width: 170px; }
+        .item p { font-size: 12px; color: #555; margin-top: 8px; }
+
+        .box {
+            width: 150px;
+            height: 90px;
+            background: #ffffff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        /* ===== 1. 基本外阴影：x y 模糊 扩散 颜色 ===== */
+        .sh-basic   { box-shadow: 4px 4px 10px rgba(0, 0, 0, .25); }
+        .sh-soft    { box-shadow: 0 4px 16px rgba(15, 23, 42, .10); }
+        .sh-hard    { box-shadow: 0 6px 0 #cbd5e1; }              /* 模糊为 0：硬阴影/立体感 */
+        .sh-spread  { box-shadow: 0 0 0 6px rgba(47, 111, 181, .2); } /* 扩散做描边环 */
+        .sh-offset  { box-shadow: 12px 12px 0 rgba(47, 111, 181, .85); } /* 无模糊彩色投影，扁平风 */
+
+        /* ===== 2. 内阴影 inset ===== */
+        .sh-inset {
+            /* 内阴影：光从左上打进来，右下压暗，做出凹陷感 */
+            box-shadow: inset 3px 3px 8px rgba(15, 23, 42, .28),
+                        inset -3px -3px 8px rgba(255, 255, 255, .8);
+            background: #eef3f9;
+        }
+        .sh-inset-input {
+            width: 100%;
+            height: 42px;
+            border: 0;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13px;
+            background: #eef3f9;
+            box-shadow: inset 0 2px 5px rgba(15, 23, 42, .18);
+            outline: none;
+        }
+        .sh-inset-input:focus {
+            box-shadow: inset 0 2px 5px rgba(15, 23, 42, .18), 0 0 0 3px rgba(47, 111, 181, .25);
+        }
+
+        /* ===== 3. 多重阴影 ===== */
+        .sh-multi {
+            /* 三层阴影：近处实体 + 中景 + 远景，层次更像真实光照 */
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .18),
+                        0 6px 12px rgba(15, 23, 42, .12),
+                        0 18px 32px rgba(15, 23, 42, .10);
+        }
+        .sh-ring {
+            /* 0 0 0 宽度 颜色：不模糊的环，用来做无边框描边 */
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #2f6fb5;
+            background: #2f6fb5;
+            color: #fff;
+        }
+        .sh-glow {
+            background: #10161f;
+            color: #ffd93d;
+            box-shadow: 0 0 12px rgba(255, 217, 61, .65),
+                        0 0 36px rgba(255, 217, 61, .35);
+        }
+
+        /* ===== 4. 交互 ===== */
+        .card-hover {
+            width: 200px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 13px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, .10);
+            transition: box-shadow .25s, transform .25s;
+            cursor: pointer;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, .18);
+        }
+        .btn-press {
+            padding: 9px 20px;
+            border: 0;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+            background: #2f6fb5;
+            box-shadow: 0 4px 0 #1c4b7f;
+            transition: all .1s;
+            cursor: pointer;
+        }
+        .btn-press:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #1c4b7f;   /* 按下时“压进去” */
+        }
+
+        /* ===== 5. 文字阴影 ===== */
+        .text-demo {
+            font-size: 30px;
+            font-weight: 700;
+            padding: 12px 0;
+            color: #2f6fb5;
+        }
+        .t-blur   { text-shadow: 2px 2px 4px rgba(0, 0, 0, .35); color: #334155; }
+        .t-glow   { color: #fff; text-shadow: 0 0 8px #4d96ff, 0 0 20px #4d96ff; }
+        .t-stroke {
+            color: #fff;
+            /* 四个方向各一条无模糊的暗影，合起来像描边 */
+            text-shadow: -2px 0 #1f3f66, 2px 0 #1f3f66, 0 -2px #1f3f66, 0 2px #1f3f66;
+        }
+        .t-3d {
+            color: #ffd93d;
+            text-shadow: 1px 1px 0 #e67e22, 2px 2px 0 #e67e22,
+                         3px 3px 0 #c0392b, 4px 4px 0 #c0392b,
+                         5px 5px 8px rgba(0, 0, 0, .35);
+        }
+
+        /* ===== 6. drop-shadow ===== */
+        .icon-wrap { display: flex; gap: 24px; }
+        .tri {
+            width: 0;
+            height: 0;
+            border-left: 45px solid transparent;
+            border-right: 45px solid transparent;
+            border-bottom: 78px solid #ff6b6b;
+        }
+        .tri-shadow {
+            filter: drop-shadow(6px 8px 6px rgba(15, 23, 42, .45));
+        }
+    </style>
+</head>
+<body>
+    <h1>阴影 shadow</h1>
+    <p class="note">盒子阴影 box-shadow + 文字阴影 text-shadow + 轮廓投影 filter: drop-shadow。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. box-shadow 基本语法</h2>
+        <p class="note"><code>box-shadow: 水平偏移 垂直偏移 模糊半径 扩散半径 颜色 inset;</code>，前两个必填，后三个可省略，颜色默认取 currentColor。</p>
+        <div class="row">
+            <div class="item"><div class="box sh-basic">4px 4px 10px</div><p>常见悬浮阴影</p></div>
+            <div class="item"><div class="box sh-soft">0 4px 16px</div><p>大模糊浅色，卡片柔和</p></div>
+            <div class="item"><div class="box sh-hard">0 6px 0</div><p>模糊 0：硬阴影，有厚度</p></div>
+            <div class="item"><div class="box sh-spread">0 0 0 6px</div><p>扩散做描边环</p></div>
+            <div class="item"><div class="box sh-offset">12px 12px 0</div><p>无模糊彩色投影，扁平风</p></div>
+        </div>
+        <p class="note" style="margin-top:10px;">偏移为正向右下，为负向左上；模糊越大边缘越虚；扩散为正阴影变大、为负阴影收紧。</p>
+    </div>
+
+    <div class="panel">
+        <h2>2. 内阴影 inset</h2>
+        <div class="row">
+            <div class="item"><div class="box sh-inset">inset 双阴影</div><p>左上暗 + 右下亮，做出凹陷</p></div>
+            <div class="item" style="width:280px;">
+                <input class="sh-inset-input" type="text" placeholder="凹陷输入框，聚焦时多一圈光">
+                <p>输入框常用 inset 做“压进去”的质感</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:10px;">inset 写在颜色前后都可以。内阴影画在边框内、内容下，不会影响布局，所以常和浅色底搭配模拟浮雕/凹陷。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 多重阴影</h2>
+        <div class="row">
+            <div class="item"><div class="box sh-multi">三层阴影</div><p>近实远虚，层次自然</p></div>
+            <div class="item"><div class="box sh-ring">双环描边</div><p>0 0 0 3px 白 + 0 0 0 6px 蓝</p></div>
+            <div class="item"><div class="box sh-glow">发光盒子</div><p>低透明度大模糊做辉光</p></div>
+        </div>
+        <p class="note" style="margin-top:10px;">多组阴影用逗号分隔，<strong>先写的在上层</strong>。做层次时把“小而深”的放前面、“大而浅”的放后面，比单层阴影真实得多。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 与交互结合</h2>
+        <div class="row">
+            <div class="card-hover">
+                悬浮卡片<br>
+                <span class="note">hover 时上移 4px，阴影变大</span>
+            </div>
+            <div>
+                <button class="btn-press">按一下试试</button>
+                <p class="note">用阴影的厚度模拟按钮，:active 时去掉阴影并下移</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:10px;">阴影变化要配 <code>transition</code>，否则会显得生硬；位移和阴影同时变化，才能读出“浮起/按下”的方向感。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. text-shadow 文字阴影</h2>
+        <p class="note"><code>text-shadow: 水平偏移 垂直偏移 模糊 颜色;</code>，没有扩散和 inset，但可以叠加多层。</p>
+        <div class="row">
+            <div class="item" style="width:220px;"><div class="text-demo t-blur">阴影字</div><p>2px 2px 4px 普通投影</p></div>
+            <div class="item" style="width:220px;background:#10161f;border-radius:6px;padding-left:10px;">
+                <div class="text-demo t-glow">霓虹</div><p style="color:#cbd5e1;">0 0 8px + 0 0 20px 发光</p>
+            </div>
+            <div class="item" style="width:220px;"><div class="text-demo t-stroke">描边</div><p>四个方向无模糊阴影拼成描边</p></div>
+            <div class="item" style="width:220px;"><div class="text-demo t-3d">立体</div><p>多层递增偏移做 3D 字</p></div>
+        </div>
+        <p class="note" style="margin-top:10px;">
+            真正的文字描边用 <code>-webkit-text-stroke</code> 更干净：<span style="font-size:26px;font-weight:700;color:#fff;-webkit-text-stroke:2px #2f6fb5;">空心字</span>。
+            注意 text-stroke 从字中线向内外各扩一半，字号很小时容易糊，需要适当加大字号或减细描边。
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>6. filter: drop-shadow 与 box-shadow 的区别</h2>
+        <div class="row">
+            <div class="icon-wrap">
+                <div class="tri"></div>
+                <div class="tri tri-shadow"></div>
+            </div>
+            <div style="flex:1 1 260px;">
+                <p class="note">
+                    左边三角形没阴影，右边用 <code>filter: drop-shadow()</code>。<br>
+                    <code>box-shadow</code> 永远画一个“盒子”形状的阴影，对三角形这种非矩形元素会露出方框；<br>
+                    <code>filter: drop-shadow()</code> 按元素<strong>实际不透明轮廓</strong>投影，所以能贴着三角形的边，也适合 PNG 透明图、文字和 SVG。
+                </p>
+                <p class="note">drop-shadow 只有 x、y、模糊、颜色四个参数，没有 spread 和 inset。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>7. 书写注意</h2>
+        <p class="note">
+            ① 阴影<strong>不占布局空间</strong>，不会把相邻元素挤开，但可能盖住别的元素（同一层叠上下文里按顺序绘制）。<br>
+            ② 大模糊 + 大面积的阴影会增加绘制开销，长列表里避免全量使用，动画时优先动 <code>transform</code>。<br>
+            ③ 颜色别用纯黑，<code>rgba(15, 23, 42, .15)</code> 这类带一点蓝的深灰更自然。<br>
+            ④ 内阴影和外阴影可以写在同一条声明里，用逗号隔开。
+        </p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>

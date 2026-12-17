@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 径向渐变 radial-gradient 练习：形状、大小、圆心、色标、中间点、重复径向渐变 -->
+    <meta charset="utf-8">
+    <meta name="keyword" content="CSS,径向渐变,radial-gradient,圆心,色标,2636030220">
+    <meta name="description" content="CSS 径向渐变练习，学号 2636030220">
+    <title>径向渐变 radial-gradient - 2636030220</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 20px 20px 60px;
+            line-height: 1.7;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        h2 { font-size: 16px; margin: 18px 0 10px; color: #1f5fa8; }
+        .note { color: #666; font-size: 13px; }
+        .panel {
+            background: #fff;
+            border: 1px solid #dcdfe3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        code { background: #eef1f5; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .item p { font-size: 12px; color: #555; margin-top: 4px; }
+
+        .circle-box {
+            width: 170px;
+            height: 170px;
+            border-radius: 6px;
+            border: 1px solid #e3e7ec;
+        }
+        /* 大小演示用长方形：正方形里 closest/farthest 会成对相等，看不出四种差别 */
+        .size-demo {
+            width: 200px;
+            height: 110px;
+            border-radius: 6px;
+            border: 1px solid #e3e7ec;
+        }
+        .wide {
+            width: 320px;
+            height: 140px;
+            border-radius: 6px;
+            border: 1px solid #e3e7ec;
+        }
+
+        /* ===== 1. 形状：circle / ellipse ===== */
+        .shape-circle {
+            /* 正圆，半径自动取到最远角 */
+            background-image: radial-gradient(circle, #ffd93d 0%, #ff6b6b 60%, #c0392b 100%);
+        }
+        .shape-ellipse {
+            background-image: radial-gradient(ellipse, #ffd93d 0%, #ff6b6b 60%, #c0392b 100%);
+        }
+
+        /* ===== 2. 大小关键字 ===== */
+        .size-closest-side {
+            background-image: radial-gradient(circle closest-side, #ffd93d, #ff6b6b 55%, #1f3f66);
+        }
+        .size-farthest-side {
+            background-image: radial-gradient(circle farthest-side, #ffd93d, #ff6b6b 55%, #1f3f66);
+        }
+        .size-closest-corner {
+            background-image: radial-gradient(circle closest-corner, #ffd93d, #ff6b6b 55%, #1f3f66);
+        }
+        .size-farthest-corner {
+            background-image: radial-gradient(circle farthest-corner, #ffd93d, #ff6b6b 55%, #1f3f66);
+        }
+        .size-fixed {
+            /* 显式半径：80px，圆外部分由最后一个色标填满 */
+            background-image: radial-gradient(circle 80px at center, #ffd93d 0%, #ff6b6b 55%, #1f3f66 100%);
+        }
+
+        /* 长方形里对比 circle / ellipse：用 closest-side 让图形完整落在盒子里 */
+        .shape-circle-wide { background-image: radial-gradient(circle closest-side at center, #ffd93d, #ff6b6b 60%, #c0392b); }
+        .shape-ellipse-wide { background-image: radial-gradient(ellipse closest-side at center, #ffd93d, #ff6b6b 60%, #c0392b); }
+
+        /* ===== 3. 圆心位置 at ===== */
+        .at-left {
+            background-image: radial-gradient(circle at left center, #ffffff, #4d96ff 40%, #1f3f66);
+        }
+        .at-right-bottom {
+            background-image: radial-gradient(circle at right bottom, #ffffff, #ffd93d 30%, #e67e22);
+        }
+        .at-30-70 {
+            background-image: radial-gradient(circle at 30% 70%, #ffffff, #6bcb77 35%, #1f8a5b);
+        }
+        .at-20px {
+            background-image: radial-gradient(circle at 30px 30px, #ffffff, #c0392b 60%);
+        }
+
+        /* ===== 4. 色标与中间点 ===== */
+        .stop-soft {
+            background-image: radial-gradient(circle, #4d96ff 0%, #1f3f66 100%);
+        }
+        .stop-hard {
+            /* 同一位置两个色标：同心圆环，边缘干净 */
+            background-image: radial-gradient(circle,
+                #ff6b6b 0 30%, #ffd93d 30% 60%, #4d96ff 60% 100%);
+        }
+        .hint-a {
+            background-image: radial-gradient(circle, #ffd93d, 20%, #c0392b);
+        }
+        .hint-b {
+            background-image: radial-gradient(circle, #ffd93d, 75%, #c0392b);
+        }
+
+        /* ===== 5. 重复径向渐变 ===== */
+        .ripple {
+            width: 320px;
+            height: 140px;
+            border-radius: 6px;
+            background-color: #eef3f9;
+            /* 每 20px 一圈，形成水波纹 */
+            background-image: repeating-radial-gradient(circle at center,
+                #4d96ff 0 6px, #eef3f9 6px 20px);
+        }
+        .target {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            /* 靶心：红白相间的同心圆 + 中心黄点 */
+            background-image:
+                radial-gradient(circle, #e74c3c 0 18%, transparent 18%),
+                repeating-radial-gradient(circle,
+                    #ffffff 0 16%, #e74c3c 16% 32%);
+            border: 2px solid #c0392b;
+        }
+
+        /* ===== 6. 综合：聚光灯与高光 ===== */
+        .spotlight {
+            height: 180px;
+            border-radius: 8px;
+            position: relative;
+            background-color: #10161f;
+            /* 两层径向：黄色光斑 + 冷色环境光 */
+            background-image:
+                radial-gradient(circle at 30% 20%, rgba(255, 217, 61, .85), transparent 55%),
+                radial-gradient(circle at 75% 80%, rgba(77, 150, 255, .55), transparent 50%);
+            color: #fff;
+            padding: 14px;
+            font-size: 13px;
+        }
+        .glass-btn {
+            display: inline-block;
+            padding: 10px 22px;
+            border-radius: 22px;
+            color: #123;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, .6);
+            /* 顶部高光：椭圆径向渐变，模拟玻璃质感 */
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .15) 60%),
+                linear-gradient(180deg, #8ec5ff, #2f6fb5);
+        }
+    </style>
+</head>
+<body>
+    <h1>径向渐变 radial-gradient</h1>
+    <p class="note">从一个中心点向四周扩散。语法：<code>radial-gradient(形状 大小 at 圆心, 色标...)</code>。学号：2636030220</p>
+
+    <div class="panel">
+        <h2>1. 形状：circle 与 ellipse</h2>
+        <div class="row">
+            <div class="item"><div class="circle-box shape-circle"></div><p>circle：正圆</p></div>
+            <div class="item"><div class="circle-box shape-ellipse"></div><p>ellipse：椭圆（默认）</p></div>
+        </div>
+        <p class="note">容器是正方形时两者差别不大；容器变成长方形，<code>ellipse</code> 会跟着容器比例拉成椭圆，<code>circle</code> 保持正圆。不写形状时默认是 ellipse。</p>
+        <div class="row" style="margin-top:10px;">
+            <div class="item" style="width:320px;"><div class="wide shape-circle-wide"></div><p>两者放在 320×140 的长方形里：circle 仍是正圆</p></div>
+            <div class="item" style="width:320px;"><div class="wide shape-ellipse-wide"></div><p>ellipse 被拉成横向的椭圆</p></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>2. 大小：关键字与固定半径</h2>
+        <div class="row">
+            <div class="item"><div class="size-demo size-closest-side"></div><p>closest-side：到最近边</p></div>
+            <div class="item"><div class="size-demo size-farthest-side"></div><p>farthest-side：到最远边</p></div>
+            <div class="item"><div class="size-demo size-closest-corner"></div><p>closest-corner：到最近角</p></div>
+            <div class="item"><div class="size-demo size-farthest-corner"></div><p>farthest-corner：到最远角（默认）</p></div>
+            <div class="item"><div class="size-demo size-fixed"></div><p>circle 80px：固定半径</p></div>
+        </div>
+        <p class="note">不指定大小时，浏览器默认用 <code>farthest-corner</code>，保证渐变正好覆盖到最远的那个角，不会出现生硬的截断。写固定半径后，圆外面的区域会被最后一个色标填满。<br>注意：容器是正方形、圆心在正中间时，closest-side 与 farthest-side 相等，两个 corner 也相等，只有换成上面的长方形才能看出四种大小的差别。</p>
+    </div>
+
+    <div class="panel">
+        <h2>3. 圆心位置 at</h2>
+        <div class="row">
+            <div class="item"><div class="circle-box at-left"></div><p>at left center</p></div>
+            <div class="item"><div class="circle-box at-right-bottom"></div><p>at right bottom</p></div>
+            <div class="item"><div class="circle-box at-30-70"></div><p>at 30% 70%</p></div>
+            <div class="item"><div class="circle-box at-20px"></div><p>at 30px 30px</p></div>
+        </div>
+        <p class="note"><code>at</code> 后面就是 <code>background-position</code> 那一套写法：关键字、百分比、长度、四值都能用，先横后竖，默认居中。</p>
+    </div>
+
+    <div class="panel">
+        <h2>4. 色标与中间点</h2>
+        <div class="row">
+            <div class="item"><div class="circle-box stop-soft"></div><p>两色标：平滑过渡</p></div>
+            <div class="item"><div class="circle-box stop-hard"></div><p>同位置双色标：同心圆环</p></div>
+            <div class="item"><div class="circle-box hint-a"></div><p>中间点 20%：亮色收得很小</p></div>
+            <div class="item"><div class="circle-box hint-b"></div><p>中间点 75%：亮色摊得很开</p></div>
+        </div>
+        <p class="note">径向渐变的色标位置按<strong>半径百分比</strong>计算：0% 在圆心，100% 在渐变边缘。中间点写在两个色标之间（如 <code>radial-gradient(circle, #ffd93d, 20%, #c0392b)</code>），控制两色各占多少半径。同位置放两个颜色就得到边界清楚的圆环。</p>
+    </div>
+
+    <div class="panel">
+        <h2>5. 重复径向渐变 repeating-radial-gradient</h2>
+        <div class="row">
+            <div class="item">
+                <div class="ripple"></div>
+                <p>水波纹：6px 实 + 14px 空，循环铺开</p>
+            </div>
+            <div class="item">
+                <div class="target"></div>
+                <p>靶心：重复圆环 + 中心红点</p>
+            </div>
+        </div>
+        <p class="note" style="margin-top:10px;">每段写“起点 终点”距离，一段画完自动向外重复，适合波纹、年轮、靶心这类图案。注意圆环间距要大于 0，否则会出现锯齿。</p>
+    </div>
+
+    <div class="panel">
+        <h2>6. 综合：聚光灯与高光按钮</h2>
+        <div class="spotlight">
+            <strong>暗色背景 + 两层径向光斑</strong>
+            <p class="note" style="color:#cfd8e3;">第一层暖黄光在左上，第二层冷蓝光在右下，透明度从中心向外递减到 transparent。</p>
+            <p style="margin-top:10px;"><button class="glass-btn">玻璃质感按钮</button></p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>7. 书写注意</h2>
+        <p class="note">
+            ① 形状和大小可以只写一个，比如 <code>circle at center</code>、<code>80px at center</code>；两个都省略时是 <code>ellipse farthest-corner at center</code>。<br>
+            ② 写固定半径后必须再给形状（<code>circle 80px</code>），否则浏览器无法判断是圆还是椭圆。<br>
+            ③ 径向渐变的色标百分比是相对半径，不是相对容器宽高，和线性渐变的百分比含义不同。<br>
+            ④ 光斑类效果记得用 <code>rgba(..., 0)</code> 或 <code>transparent</code> 收尾，直接写两种实色会得到生硬的圆盘。
+        </p>
+    </div>
+
+    <p class="note">学号：2636030220 张朝阳</p>
+</body>
+</html>
