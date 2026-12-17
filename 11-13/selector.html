@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS 选择器练习 — selector.html</title>
+<style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1f2329;
+  --sub: #646a73;
+  --line: #e5e6eb;
+  --brand: #2b6de5;
+  --soft: #eaf1fe;
+  --code-bg: #1f2430;
+  --code-text: #e6e8ee;
+}
+
+/* 通配符选择器：清除浏览器默认间距，页面里所有元素都命中 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  padding: 36px 20px 72px;
+}
+
+.page { max-width: 980px; margin: 0 auto; }
+
+/* 顶部标题 */
+h1 { font-size: 26px; letter-spacing: .5px; }
+.lead { color: var(--sub); font-size: 14px; margin-top: 8px; }
+
+/* 顶部导航（页面之间互相跳转） */
+.topnav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.topnav a {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--sub);
+  font-size: 13px;
+  text-decoration: none;
+}
+.topnav a.is-current { background: var(--brand); border-color: var(--brand); color: #fff; }
+.topnav a:hover { border-color: var(--brand); color: var(--brand); }
+.topnav a.is-current:hover { color: #fff; }
+
+/* 每个示例的卡片 */
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-top: 20px;
+}
+h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+h2::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+.hint { color: var(--sub); font-size: 13px; margin: 6px 0 14px; }
+
+/* 左代码 / 右效果 */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .demo { grid-template-columns: 1fr; }
+}
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+code { font-family: Consolas, "Courier New", monospace; }
+pre code { white-space: pre; }
+
+.stage {
+  border: 1px dashed #d0d5dd;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fbfcfe;
+  font-size: 14px;
+}
+.stage > * + * { margin-top: 10px; }
+
+/* ===== 1. 基础选择器 ===== */
+#s1 p { color: #33415c; }                                  /* 标签选择器：容器里所有 p 都命中 */
+#s1 .mark { color: #b42318; font-weight: 600; }             /* 类选择器：谁写 class="mark" 谁变红 */
+#s1 .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #475467;
+  font-size: 13px;
+}
+#s1 .badge.is-blue {                                        /* 交集选择器 .a.b：两个 class 同时具备才命中 */
+  background: var(--soft);
+  color: var(--brand);
+}
+#s1 #only-one {                                             /* ID 选择器：全页唯一，优先级最高 */
+  padding-left: 10px;
+  border-left: 3px solid var(--brand);
+}
+
+/* ===== 2. 组合（层级）选择器 ===== */
+#s2 .g-title,
+#s2 .g-note { color: #475467; }                             /* 群组选择器：逗号隔开，共用一套样式 */
+#s2 .g-note { font-size: 13px; }
+
+#s2 .menu { list-style: none; }
+#s2 .menu li {
+  padding: 4px 0 4px 14px;
+  margin-bottom: 4px;
+  border-left: 2px solid #d0d5dd;
+  font-size: 14px;
+}
+#s2 .menu > li { border-left: 3px solid var(--brand); }      /* 子代选择器 >：只选直接子元素 */
+#s2 .menu li li {                                            /* 后代选择器（空格）：嵌套多深都能选中 */
+  border: 0;
+  padding-left: 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+#s2 h3 { font-size: 15px; margin-top: 16px; }
+#s2 h3 + p { color: #b42318; font-weight: 600; }             /* 相邻兄弟 +：紧挨着的下一个 p */
+#s2 h3 ~ p { padding-left: 12px; }                           /* 通用兄弟 ~：后面所有同级 p */
+
+/* ===== 3. 属性选择器与伪类 ===== */
+#s3 input[type="text"] {                                     /* 属性选择器：只挑 type="text" 的输入框 */
+  padding: 6px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+#s3 input[type="text"]:focus {                               /* 伪类 :focus：获得焦点时 */
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(43, 109, 229, .15);
+}
+#s3 input[type="password"] { padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 13px; }
+#s3 .field-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#s3 .field-row input { flex: 1 1 150px; min-width: 0; }
+
+#s3 a { color: var(--brand); }
+#s3 a[target="_blank"]::after { content: " ↗"; }             /* 属性 + 伪元素：外链自动加箭头 */
+
+#s3 .list { list-style: none; }
+#s3 .list li { padding: 5px 10px; border-radius: 6px; font-size: 13.5px; }
+#s3 .list li:first-child { color: #b42318; }                 /* 伪类：第一个 */
+#s3 .list li:last-child { color: #0f9d58; }                  /* 伪类：最后一个 */
+#s3 .list li:nth-child(2n) { background: #f2f4f7; }          /* 伪类：第 2、4… 个（偶数行） */
+
+#s3 .pills span { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #eef2f7; font-size: 13px; }
+#s3 .pills span:not(.active) { opacity: .45; }               /* 否定伪类 :not()：排除 .active */
+#s3 .pills span.active { background: var(--brand); color: #fff; }
+
+#s3 .btn {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #475467;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all .2s;
+}
+#s3 .btn:hover { background: var(--brand); color: #fff; }    /* 伪类 :hover：鼠标悬停 */
+
+/* ===== 4. 伪元素 ===== */
+#s4 .drop { font-size: 14px; }
+#s4 .drop::first-letter {                                    /* ::first-letter：首字下沉 */
+  float: left;
+  margin-right: 6px;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  color: #b42318;
+}
+#s4 .steps { list-style: none; counter-reset: step; }
+#s4 .steps li { position: relative; padding-left: 30px; margin-bottom: 8px; font-size: 13.5px; }
+#s4 .steps li::before {                                      /* ::before + 计数器：自动编号 */
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+#s4 .append::after { content: "（这句是 ::after 追加的）"; color: var(--sub); font-size: 12.5px; } /* ::after */
+#s4 ::selection { background: var(--brand); color: #fff; }    /* 选中文字时生效 */
+
+/* ===== 5. 优先级 ===== */
+#s5 .pri { color: #0f9d58; }                                 /* 权重 0,1,0 */
+#s5 .pri.pri-strong { color: #b42318; font-weight: 600; }     /* 权重 0,2,0：比上一行更具体，胜出 */
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--sub); font-weight: 500; background: #fafbfc; }
+td code { color: #b42318; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>CSS 选择器练习</h1>
+  <p class="lead">左边是写下的 CSS，右边是它的实际效果。每个示例都放在自己的容器里（如 <code>#s1</code>），
+    所以示例之间互不干扰；把前面的容器前缀去掉，剩下的就是选择器本身的写法。</p>
+
+  <nav class="topnav">
+    <a href="selector.html" class="is-current">selector.html 选择器</a>
+    <a href="power.html">power.html LESS</a>
+    <a href="box.html">box.html 盒模型</a>
+  </nav>
+
+  <!-- ========== 1 ========== -->
+  <section id="s1">
+    <h2>一、基础选择器：标签 / 类 / ID / 通配符</h2>
+    <p class="hint">实际开发中类选择器用得最多，因为它可以复用、可以叠加、也不抢 ID 的唯一名额。</p>
+    <div class="demo">
+      <pre><code>/* 标签选择器：命中容器里所有 p */
+#s1 p { color: #33415c; }
+
+/* 类选择器：谁写 class="mark" 谁变红 */
+#s1 .mark { color: #b42318; font-weight: 600; }
+
+/* 交集选择器：.badge 和 .is-blue 同时具备 */
+#s1 .badge.is-blue { color: #2b6de5; }
+
+/* ID 选择器：全页唯一 */
+#s1 #only-one { border-left: 3px solid #2b6de5; }</code></pre>
+      <div class="stage">
+        <p>① 我是 &lt;p&gt;，被标签选择器命中</p>
+        <p>② 我也是 &lt;p&gt;，同样被命中</p>
+        <p class="mark">③ 我多了一个 class="mark"，颜色被类选择器覆盖</p>
+        <p>
+          <span class="badge">class="badge"</span>
+          <span class="badge is-blue">class="badge is-blue"</span>
+        </p>
+        <p id="only-one">④ 我是 id="only-one"，一个页面只允许出现一次</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2 ========== -->
+  <section id="s2">
+    <h2>二、组合选择器：群组、后代、子代、兄弟</h2>
+    <p class="hint">后代选择器选“里面所有的”，子代选择器只选“下一层的”；兄弟选择器看的是同级关系，不是包含关系。</p>
+    <div class="demo">
+      <pre><code>/* 群组：逗号分隔，共用一套样式 */
+#s2 .g-title,
+#s2 .g-note { color: #475467; }
+
+/* 后代（空格）：嵌套多深都能选到 */
+#s2 .menu li { border-left: 2px solid #d0d5dd; }
+
+/* 子代（&gt;）：只选第一层 li */
+#s2 .menu &gt; li { border-left: 3px solid #2b6de5; }
+
+/* 相邻兄弟（+）：只选紧跟其后的那一个 */
+#s2 h3 + p { color: #b42318; }
+
+/* 通用兄弟（~）：后面所有同级 p */
+#s2 h3 ~ p { padding-left: 12px; }</code></pre>
+      <div class="stage">
+        <p class="g-title">群组选择器：.g-title 和 .g-note 共用一条规则</p>
+        <p class="g-note">它们只是颜色一致，字号另外写了一条</p>
+
+        <ul class="menu">
+          <li>第一项：直接子元素，蓝边（子代选择器）
+            <ul>
+              <li>孙子项：只被后代选择器命中，所以没有边框</li>
+              <li>孙子项：字号也更小</li>
+            </ul>
+          </li>
+          <li>第二项：同样是直接子元素</li>
+        </ul>
+
+        <h3>相邻 / 通用兄弟选择器</h3>
+        <p>紧跟 h3 的这一段：被 <code>h3 + p</code> 命中，所以是红色加粗</p>
+        <p>第二段：只被 <code>h3 ~ p</code> 命中，只有左内边距</p>
+        <p>第三段：同样只被 <code>h3 ~ p</code> 命中</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3 ========== -->
+  <section id="s3">
+    <h2>三、属性选择器与伪类：:hover、:first-child、:nth-child、:not</h2>
+    <p class="hint">用鼠标点一点输入框、移一移按钮，就能看到伪类的效果。</p>
+    <div class="demo">
+      <pre><code>/* 属性选择器：只挑 type="text" 的输入框 */
+#s3 input[type="text"] { border: 1px solid #d0d5dd; }
+
+/* :focus 获得焦点 / :hover 鼠标悬停 */
+#s3 input[type="text"]:focus { border-color: #2b6de5; }
+
+/* 属性 + 伪元素：给外链加箭头 */
+#s3 a[target="_blank"]::after { content: " ↗"; }
+
+/* 位置伪类 */
+#s3 .list li:first-child { color: #b42318; }
+#s3 .list li:last-child  { color: #0f9d58; }
+#s3 .list li:nth-child(2n) { background: #f2f4f7; }
+
+/* 否定伪类：除了 .active 以外的都变淡 */
+#s3 .pills span:not(.active) { opacity: .45; }</code></pre>
+      <div class="stage">
+        <p class="field-row">
+          <input type="text" placeholder="type=text：点我来聚焦" />
+          <input type="password" placeholder="type=password：不受影响" />
+        </p>
+        <p>
+          <a href="https://gitee.com" target="_blank">外链（自动带箭头）</a> ／
+          <a href="#">页内链接（不带箭头）</a>
+        </p>
+
+        <ul class="list">
+          <li>第 1 项：:first-child 变红</li>
+          <li>第 2 项：:nth-child(2n) 底色变灰</li>
+          <li>第 3 项：普通项</li>
+          <li>第 4 项：偶数行，同时被 :last-child 变绿</li>
+        </ul>
+
+        <p class="pills">
+          <span class="active">我带着 .active</span>
+          <span>我是普通 span</span>
+          <span>我也是</span>
+        </p>
+
+        <button class="btn">鼠标移上来，看 :hover</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4 ========== -->
+  <section id="s4">
+    <h2>四、伪元素：::before、::after、::first-letter、::selection</h2>
+    <p class="hint">伪元素不写在 HTML 里，由 CSS 凭空“造”出一块内容，序号、图标、箭头常用它做。</p>
+    <div class="demo">
+      <pre><code>/* 首字下沉 */
+#s4 .drop::first-letter { float: left; font-size: 34px; }
+
+/* 计数器自动编号 + 圆形序号 */
+#s4 .steps { counter-reset: step; }
+#s4 .steps li { counter-increment: step; }
+#s4 .steps li::before {
+  content: counter(step);
+  /* 定位成左侧小圆点 */
+}
+
+/* 在元素末尾追加文字 */
+#s4 .append::after { content: "（这句是 ::after 追加的）"; }
+
+/* 选中文字时的样式 */
+#s4 ::selection { background: #2b6de5; color: #fff; }</code></pre>
+      <div class="stage">
+        <p class="drop">伪元素可以把一段普通文字做成杂志开头的样子：只给首字母单独设置字号和颜色，
+          正文其余部分完全不受影响，也不用在 HTML 里额外套一个 span 标签。</p>
+
+        <ol class="steps">
+          <li>写结构：把要展示的内容放进 HTML</li>
+          <li>写样式：用选择器精确命中目标</li>
+          <li>查效果：F12 打开开发者工具核对</li>
+        </ol>
+
+        <p class="append">我会被追加一段说明</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5 ========== -->
+  <section id="s5">
+    <h2>五、优先级：谁的规则说了算</h2>
+    <p class="hint">同一个元素被多条规则命中时，比的是选择器的权重，越具体越优先；权重相同则后写的覆盖先写的。</p>
+    <div class="demo">
+      <pre><code>/* 权重 0,1,0 —— 只有一个类 */
+#s5 .pri { color: #0f9d58; }
+
+/* 权重 0,2,0 —— 两个类，更具体，所以胜出 */
+#s5 .pri.pri-strong { color: #b42318; }</code></pre>
+      <div class="stage">
+        <p class="pri">我只有 class="pri"，显示绿色</p>
+        <p class="pri pri-strong">我同时有 pri 和 pri-strong，显示红色</p>
+        <table>
+          <thead>
+            <tr><th>选择器示例</th><th>权重</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>p</code></td><td>0,0,1</td><td>标签，最弱</td></tr>
+            <tr><td><code>.card</code></td><td>0,1,0</td><td>类，日常主力</td></tr>
+            <tr><td><code>p.card</code></td><td>0,1,1</td><td>标签 + 类，交集</td></tr>
+            <tr><td><code>#app</code></td><td>1,0,0</td><td>ID，慎用</td></tr>
+            <tr><td><code>style="…"</code></td><td>1,0,0,0</td><td>行内样式，最高</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

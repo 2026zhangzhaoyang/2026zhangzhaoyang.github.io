@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LESS 语法练习 — power.html</title>
+<!-- 页面样式来自 power.less 的编译产物 power.css
+     改样式请改 power.less，保存后由 Easy LESS 插件自动重新生成 power.css -->
+<link rel="stylesheet" href="power.css" />
+</head>
+<body>
+<div class="page">
+  <h1>LESS 语法练习</h1>
+  <p class="lead">LESS 是 CSS 的预处理语言：变量、嵌套、混合、运算写起来更省事，浏览器不认识 .less，
+    所以最终要通过编译变成 power.css 才能用。本页所有样式都写在 power.less 里。</p>
+
+  <nav class="topnav">
+    <a href="selector.html">selector.html 选择器</a>
+    <a href="power.html" class="is-current">power.html LESS</a>
+    <a href="box.html">box.html 盒模型</a>
+  </nav>
+
+  <!-- 1 -->
+  <section class="panel">
+    <h2>一、变量：改一处，全站跟着变</h2>
+    <p class="hint">@brand 这样的变量不只存颜色，也能存圆角、间距、字号、断点。配合 darken()、lighten()、fade()
+      这些内置函数，一套品牌色可以自动派生出深色、浅色、半透明色。</p>
+    <div class="swatches">
+      <span class="swatch swatch--brand">@brand</span>
+      <span class="swatch swatch--dark">darken(@brand, 12%)</span>
+      <span class="swatch swatch--light">lighten(@brand, 30%)</span>
+      <span class="swatch swatch--fade">fade(@brand, 15%)</span>
+    </div>
+    <pre><code>@brand: #2b6de5;
+@brand-dark: darken(@brand, 12%);
+@brand-light: lighten(@brand, 30%);
+@radius: 10px;
+@bp: 720px;
+
+.swatch--dark  { background: @brand-dark; }
+.swatch--light { background: @brand-light; }
+.swatch--fade  { background: fade(@brand, 15%); }</code></pre>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel panel--tight">
+    <h2>二、混合：一段样式打包，带参数复用</h2>
+    <p class="hint">这个区块就是 <code>.panel--tight { .card(14px); }</code> 的效果——同一个卡片样式，
+      只换了一个内边距参数，其余边框、圆角、阴影全都不用重写。下面的按钮同理，只是把主色当参数传了进去。</p>
+    <div class="btn-row">
+      <button class="btn-primary">.btn() 默认</button>
+      <button class="btn-danger">.btn(#d92d20)</button>
+      <button class="btn-success">.btn(#0f9d58)</button>
+      <button class="btn-ghost">.btn(#eef2f7, #475467)</button>
+    </div>
+    <pre><code>.card(@pad: 22px, @r: 10px) {
+  background: @card;
+  border: 1px solid @line;
+  border-radius: @r;
+  padding: @pad;
+}
+
+.btn(@bgc: @brand, @fg: #fff) {
+  background: @bgc;
+  color: @fg;
+  &:hover { background: darken(@bgc, 10%); }
+}
+
+.panel--tight { .card(14px); }
+.btn-danger   { .btn(#d92d20); }</code></pre>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel">
+    <h2>三、嵌套与 &amp;：选择器跟着结构走</h2>
+    <p class="hint">&amp; 代表当前这一层选择器本身：<code>&amp;:hover</code> 接状态，<code>&amp;__title</code> 接元素，
+      <code>&amp;--hl</code> 接修饰。媒体查询也能嵌在选择器里写，编译后会自动提到外层。</p>
+    <div class="cards">
+      <div class="card-item">
+        <p class="card-item__title">普通卡片</p>
+        <p class="card-item__desc">描述文字太长时用 .ellipsis() 混合自动省略</p>
+      </div>
+      <div class="card-item card-item--hl">
+        <p class="card-item__title">高亮卡片</p>
+        <p class="card-item__desc">多了一个 &amp;--hl，背景和边框换成品牌浅色</p>
+      </div>
+      <div class="card-item">
+        <p class="card-item__title">悬停试试</p>
+        <p class="card-item__desc">&amp;:hover 让卡片上浮 2px 并加深边框</p>
+      </div>
+    </div>
+    <pre><code>.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: @space;
+
+  .card-item {
+    .card(18px);
+
+    &amp;__title { font-weight: 600; }
+    &amp;__desc  { .ellipsis(); color: @sub; }
+    &amp;--hl    { background: fade(@brand, 4%); }
+    &amp;:hover  { border-color: @brand; transform: translateY(-2px); }
+  }
+
+  @media (max-width: @bp) { grid-template-columns: 1fr; }
+}</code></pre>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel">
+    <h2>四、运算：连百分比都能算出来</h2>
+    <p class="hint">LESS 里可以直接做加减乘除，单位由运算自动带上。<code>.w(@n) { width: @n * 1%; }</code>
+      配合不同参数，就能批量生成宽度类。</p>
+    <div class="bars">
+      <div class="bar-row"><span>w-25</span><span class="track"><span class="fill w-25"></span></span><span>25%</span></div>
+      <div class="bar-row"><span>w-50</span><span class="track"><span class="fill w-50"></span></span><span>50%</span></div>
+      <div class="bar-row"><span>w-75</span><span class="track"><span class="fill w-75"></span></span><span>75%</span></div>
+      <div class="bar-row"><span>w-100</span><span class="track"><span class="fill w-100"></span></span><span>100%</span></div>
+    </div>
+    <pre><code>.w(@n) { width: @n * 1%; }
+
+.w-25  { .w(25); }   // → width: 25%
+.w-50  { .w(50); }
+.w-75  { .w(75); }
+.w-100 { .w(100); }
+
+h1 { font-size: @fs + 11; }   // 15px + 11px = 26px</code></pre>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel">
+    <h2>五、作用域：块内的变量出不了块</h2>
+    <p class="hint">在 <code>.scope { @local: #b42318; }</code> 里定义的变量只在这个块及其子元素里有效，
+      块外用不到，也就不会污染其他组件。</p>
+    <div class="scope">
+      这一段用的是块内 <strong>@local</strong> 变量：左边框和背景都由它派生，块外再写 @local 是取不到的。
+    </div>
+    <pre><code>.scope {
+  @local: #b42318;
+
+  border-left: 3px solid @local;
+  background: fade(@local, 6%);
+
+  strong { color: @local; }
+}</code></pre>
+  </section>
+</div>
+</body>
+</html>

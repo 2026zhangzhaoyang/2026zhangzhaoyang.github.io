@@ -1,0 +1,319 @@
+// ==========================================================
+//  power.less —— LESS 语法练习
+//  编译方式（任选其一）：
+//    1) VSCode 安装 Easy LESS 插件，保存本文件时自动生成 power.css
+//    2) 命令行：npx lessc power.less power.css
+//  power.html 引用的是编译产物 power.css
+// ==========================================================
+
+
+// ---------- 一、变量：一处定义，全站复用 ----------
+@brand: #2b6de5;
+@brand-dark: darken(@brand, 12%);   // 颜色函数：加深
+@brand-light: lighten(@brand, 30%); // 颜色函数：变浅
+@text: #1f2329;
+@sub: #646a73;
+@line: #e5e6eb;
+@bg: #f5f6f8;
+@card: #ffffff;
+@radius: 10px;
+@space: 16px;
+@fs: 15px;
+@shadow: 0 2px 10px rgba(16, 24, 40, .06);
+
+@bp: 720px;                          // 断点也能用变量，改一处就改全站
+
+// 变量插值：@{变量名} 可以把变量拼进选择器名、属性名或字符串
+@prefix: practice;
+
+
+// ---------- 二、混合（mixin）：把一段样式打包复用 ----------
+// 带默认参数的混合：调用时不传参就用默认值
+.card(@pad: 22px, @r: @radius) {
+  background: @card;
+  border: 1px solid @line;
+  border-radius: @r;
+  padding: @pad;
+  box-shadow: @shadow;
+}
+
+// 按钮：颜色当参数传进去，:hover 自动算一个加深色
+.btn(@bgc: @brand, @fg: #fff) {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: @bgc;
+  color: @fg;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background .2s;
+
+  &:hover {
+    background: darken(@bgc, 10%);
+  }
+}
+
+// 参数为空、名字后面带括号的混合，本身不会输出成 CSS 类
+.ellipsis() {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// 参数直接参与运算：.w(25) 编译成 width: 25%
+.w(@n) {
+  width: @n * 1%;
+}
+
+
+// ---------- 三、基础样式 ----------
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  padding: 36px 20px 72px;
+  background: @bg;
+  color: @text;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: @fs;
+  line-height: 1.75;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: @fs + 11;   // 运算：15px + 11px = 26px
+  letter-spacing: .5px;
+}
+
+.lead {
+  margin-top: 8px;
+  color: @sub;
+  font-size: @fs - 1;
+}
+
+// 嵌套 + & 父选择器：& 代表当前这层选择器本身
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: @space;
+
+  a {
+    padding: 5px 14px;
+    border: 1px solid @line;
+    border-radius: 999px;
+    background: @card;
+    color: @sub;
+    font-size: 13px;
+    text-decoration: none;
+
+    &:hover {
+      border-color: @brand;
+      color: @brand;
+    }
+
+    // &.is-current 编译成 .topnav a.is-current
+    &.is-current {
+      border-color: @brand;
+      background: @brand;
+      color: #fff;
+    }
+  }
+}
+
+// 卡片：直接调用混合，不传参就用默认内边距
+.panel {
+  .card();
+  margin-top: 20px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+
+    // &::before 编译成 .panel h2::before
+    &::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: @brand;
+    }
+  }
+
+  .hint {
+    margin: 6px 0 14px;
+    color: @sub;
+    font-size: 13px;
+  }
+}
+
+// 传参的混合：同一个 .card，只把内边距换成 14px
+.panel--tight {
+  .card(14px);
+}
+
+pre {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #1f2430;
+  color: #e6e8ee;
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+}
+
+pre code {
+  white-space: pre;
+}
+
+
+// ---------- 四、变量 + 颜色函数：一套品牌色的深浅 ----------
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12.5px;
+
+  &--brand {
+    background: @brand;
+  }
+
+  &--dark {
+    background: @brand-dark;
+  }
+
+  &--light {
+    background: @brand-light;
+    color: @text;
+  }
+
+  &--fade {
+    background: fade(@brand, 15%);
+    color: @brand;
+  }
+}
+
+
+// ---------- 五、混合传参：一套按钮，四种配色 ----------
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-primary { .btn(); }                    // 全用默认参数
+.btn-danger  { .btn(#d92d20); }             // 换主色
+.btn-success { .btn(#0f9d58); }
+.btn-ghost   { .btn(#eef2f7, #475467); }    // 两个参数都换
+
+
+// ---------- 六、嵌套 + BEM 命名：&__ 接元素，&-- 接状态 ----------
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: @space;
+  margin-top: @space;
+
+  .card-item {
+    .card(18px);
+    transition: all .2s;
+
+    &__title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    &__desc {
+      .ellipsis();
+      margin-top: 4px;
+      color: @sub;
+      font-size: 13px;
+    }
+
+    &--hl {
+      border-color: @brand-light;
+      background: fade(@brand, 4%);
+    }
+
+    &:hover {
+      border-color: @brand;
+      transform: translateY(-2px);
+    }
+  }
+
+  // 嵌套媒体查询：写在 .cards 里面，编译后会自动提到外层
+  @media (max-width: @bp) {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+// ---------- 七、运算：进度条宽度 ----------
+.bars {
+  display: grid;
+  gap: 10px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  color: @sub;
+  font-size: 13px;
+
+  .track {
+    height: 10px;
+    border-radius: 999px;
+    background: #eef2f7;
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: @brand;
+  }
+}
+
+.w-25  { .w(25); }
+.w-50  { .w(50); }
+.w-75  { .w(75); }
+.w-100 { .w(100); }
+
+
+// ---------- 八、变量作用域：写在块里的变量只在块内有效 ----------
+.scope {
+  @local: #b42318;
+
+  padding: 12px 14px;
+  border-left: 3px solid @local;
+  background: fade(@local, 6%);
+  font-size: 13.5px;
+
+  strong {
+    color: @local;
+  }
+}
