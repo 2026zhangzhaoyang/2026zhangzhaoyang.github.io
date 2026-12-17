@@ -1,0 +1,26 @@
+/* =========================================================
+   import.css —— 被 css.html 里的 @import 引入的样式表
+   写法和外部样式表一样，区别只在引入的地方与加载顺序
+   ========================================================= */
+
+.import-bar {
+  border-left: 4px solid #7c4dff;
+  background: #f4f0ff;
+  color: #4a2fa8;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+.import-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #7c4dff;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* ⑤ 优先级实测：@import 优先级最低，会被后面的规则覆盖 */
+.prio { color: #0f9d58; }

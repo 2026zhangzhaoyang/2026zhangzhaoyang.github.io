@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CSS 四种引入方式与选择器 — css.html</title>
+
+<!-- ③ 外部样式表：整个页面的框架都来自 style.css -->
+<link rel="stylesheet" href="style.css" />
+
+<style>
+/* ④ @import 导入：必须写在样式表的最前面，后面才允许写别的规则 */
+@import url("import.css");
+
+/* 五、优先级实测：内部样式写在 link 之后，同权重时压过外部样式表 */
+.prio { color: #f0b429; }
+
+/* ② 内部样式表：写在 head 的 style 里，只对本页面生效 */
+.internal-box {
+  border-left: 4px solid #f0b429;
+  background: #fff8e6;
+  color: #7a5b12;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+/* ===== 以下为选择器练习，前面加 #selX 只是为了让各示例互不干扰 =====
+   真正写作业时去掉容器前缀，剩下的就是选择器本身的写法 */
+
+/* ---------- 七、基础选择器 ---------- */
+#sel1 h3 { color: #33415c; }                          /* 标签选择器 */
+#sel1 .mark { color: #b42318; font-weight: 600; }     /* 类选择器 */
+#sel1 #only-one {                                     /* ID 选择器：全页唯一 */
+  padding-left: 10px;
+  border-left: 3px solid var(--brand);
+}
+#sel1 .tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #475467;
+  font-size: 13px;
+}
+#sel1 .tag.on {                                       /* 交集选择器：两个 class 同时有 */
+  background: var(--soft);
+  color: var(--brand);
+}
+
+/* ---------- 八、组合选择器 ---------- */
+#sel2 .g-title,
+#sel2 .g-note { color: #475467; }                     /* 群组选择器：逗号分隔 */
+#sel2 .g-note { font-size: 13px; }
+
+#sel2 .menu { list-style: none; }
+#sel2 .menu > li {                                    /* 子代 >：只选直接子元素 */
+  border-left: 3px solid var(--brand);
+  padding-left: 12px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+#sel2 .menu li li {                                   /* 后代（空格）：嵌套多深都选 */
+  border: 0;
+  padding-left: 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+#sel2 h4 { font-size: 14px; margin-top: 14px; }
+#sel2 h4 + p { color: #b42318; font-weight: 600; }    /* 相邻兄弟 +：紧跟的那一个 */
+#sel2 h4 ~ p { padding-left: 12px; }                  /* 通用兄弟 ~：后面所有同级 */
+
+/* ---------- 九、属性选择器与伪类 ---------- */
+#sel3 input[type="text"] {                            /* 属性选择器 */
+  padding: 6px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+#sel3 input[type="text"]:focus {                      /* 伪类 :focus */
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(43, 109, 229, .15);
+}
+#sel3 input[type="password"] {
+  padding: 6px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 13px;
+}
+#sel3 .field-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#sel3 .field-row input { flex: 1 1 150px; min-width: 0; }
+
+#sel3 .list { list-style: none; }
+#sel3 .list li { padding: 5px 10px; border-radius: 6px; font-size: 13.5px; }
+#sel3 .list li:first-child { color: #b42318; }        /* 第一个 */
+#sel3 .list li:last-child { color: #0f9d58; }         /* 最后一个 */
+#sel3 .list li:nth-child(2n) { background: #f2f4f7; } /* 偶数行 */
+
+#sel3 .pills span {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  font-size: 13px;
+}
+#sel3 .pills span:not(.active) { opacity: .45; }      /* 否定伪类 */
+#sel3 .pills span.active { background: var(--brand); color: #fff; }
+
+#sel3 .btn {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #475467;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: inherit;
+}
+#sel3 .btn:hover { background: var(--brand); color: #fff; }  /* 伪类 :hover */
+
+/* ---------- 十、伪元素 ---------- */
+#sel4 .drop { font-size: 14px; }
+#sel4 .drop::first-letter {                            /* 首字下沉 */
+  float: left;
+  margin-right: 6px;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  color: #b42318;
+}
+#sel4 .steps { list-style: none; counter-reset: step; }
+#sel4 .steps li { position: relative; padding-left: 30px; margin-bottom: 8px; font-size: 13.5px; }
+#sel4 .steps li::before {                              /* ::before + 计数器自动编号 */
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+#sel4 .append::after { content: "（这句是 ::after 追加的）"; color: var(--sub); font-size: 12.5px; }
+#sel4 ::selection { background: var(--brand); color: #fff; }  /* 选中文字时生效 */
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>CSS 的四种引入方式与选择器</h1>
+  <p class="lead">这个页面本身就在演示四种引入方式：外框来自 <code>style.css</code>（link），
+    紫条来自 <code>import.css</code>（@import），黄条来自本页的 <code>&lt;style&gt;</code>（内部），
+    红字来自 <code>style="…"</code>（行内）。</p>
+
+  <nav class="topnav">
+    <a href="css.html" class="is-current">css.html 引入方式与选择器</a>
+  </nav>
+
+  <!-- ========== 一 ========== -->
+  <section>
+    <h2>一、四种引入方式对照</h2>
+    <p class="hint">四种方式最终都是把 CSS 交给浏览器，区别在于“写在哪里”和“谁先谁后”。</p>
+    <table class="ov">
+      <thead>
+        <tr>
+          <th>方式</th>
+          <th>写在哪里</th>
+          <th>写法</th>
+          <th>作用范围</th>
+          <th>特点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>① 行内样式</td>
+          <td>标签的 style 属性</td>
+          <td><code>style="color: red;"</code></td>
+          <td>当前这一个标签</td>
+          <td>优先级最高，但没法复用，最难维护</td>
+        </tr>
+        <tr>
+          <td>② 内部样式</td>
+          <td>head 里的 style 标签</td>
+          <td><code>&lt;style&gt; p {…} &lt;/style&gt;</code></td>
+          <td>当前这一个页面</td>
+          <td>适合单页练习，样式和结构混在一个文件</td>
+        </tr>
+        <tr>
+          <td>③ 外部样式</td>
+          <td>单独的 .css 文件</td>
+          <td><code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td>
+          <td>所有引入它的页面</td>
+          <td>结构样式分离，可复用、可缓存，<b>项目首选</b></td>
+        </tr>
+        <tr>
+          <td>④ @import</td>
+          <td>CSS 文件或 style 的第一行</td>
+          <td><code>@import url("import.css");</code></td>
+          <td>引入它的那个样式表</td>
+          <td>会被串行加载，比 link 慢，项目里少用</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ========== 二 ========== -->
+  <section>
+    <h2>二、① 行内样式：写在标签的 style 属性上</h2>
+    <p class="hint">只影响它所在的那一个标签，权重最高，写多了页面会很难改。</p>
+    <div class="demo">
+      <pre><code>&lt;p style="color: #b42318; font-weight: 600; letter-spacing: 1px;"&gt;
+  这一段的颜色、粗细、字间距都是行内样式给的
+&lt;/p&gt;</code></pre>
+      <div class="stage">
+        <p style="color: #b42318; font-weight: 600; letter-spacing: 1px;">
+          这一段的颜色、粗细、字间距都是行内样式给的
+        </p>
+        <p>这一段没有任何样式，用的是默认继承的正文样式</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 三 ========== -->
+  <section>
+    <h2>三、② 内部样式表：写在 head 的 style 标签里</h2>
+    <p class="hint">用 <code>&lt;style&gt;</code> 包住规则，作用范围是本页面，其他页面拿不到。</p>
+    <div class="demo">
+      <pre><code>&lt;head&gt;
+  &lt;style&gt;
+    .internal-box {
+      border-left: 4px solid #f0b429;
+      background: #fff8e6;
+      color: #7a5b12;
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+  &lt;div class="internal-box"&gt;我用的是内部样式&lt;/div&gt;
+&lt;/body&gt;</code></pre>
+      <div class="stage">
+        <div class="internal-box">这一块的黄边、浅黄底色，来自本页 <code>&lt;style&gt;</code> 里的 <code>.internal-box</code> 规则</div>
+        <div class="internal-box">同一个类可以复用，写一次样式，多处生效</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 四 ========== -->
+  <section>
+    <h2>四、③ 外部样式表：用 link 引入单独的 css 文件</h2>
+    <p class="hint">实际项目里最常用的方式。样式抽到 <code>style.css</code> 后，多个页面只要各写一行 link 就能共用。</p>
+    <div class="demo">
+      <pre><code>&lt;!-- 1. 新建 style.css，写规则 --&gt;
+/* style.css */
+.from-external {
+  border-left: 4px solid #2b6de5;
+  background: #eaf1fe;
+  color: #1b4cb8;
+}
+
+&lt;!-- 2. 在 HTML 的 head 里引进来 --&gt;
+&lt;link rel="stylesheet" href="style.css" /&gt;
+
+&lt;!-- 3. 用类名调用 --&gt;
+&lt;div class="from-external"&gt;…&lt;/div&gt;</code></pre>
+      <div class="stage">
+        <div class="from-external">我是 <code>.from-external</code>，样式写在 style.css 文件里</div>
+        <p>整个页面的卡片、字体、两栏布局，也全部来自 style.css</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 五 ========== -->
+  <section>
+    <h2>五、④ @import：在 CSS 里再导入一个 CSS</h2>
+    <p class="hint"><code>@import</code> 必须写在样式表最前面（其他规则之前），否则浏览器直接忽略这一行。</p>
+    <div class="demo">
+      <pre><code>/* 写在 style 标签里的第一行 */
+&lt;style&gt;
+  @import url("import.css");
+  /* 之后再写自己的规则 */
+&lt;/style&gt;
+
+/* 也可以在 style.css 的第一行导入 */
+@import url("base.css");
+
+/* import.css 里正常写规则 */
+.import-bar { border-left: 4px solid #7c4dff; }</code></pre>
+      <div class="stage">
+        <div class="import-bar"><span class="import-badge">@import</span>这一块的紫色边框和底色，来自 import.css</div>
+        <p>页面里没有为它写 link，是 <code>@import</code> 把它拉进来的</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 六 ========== -->
+  <section>
+    <h2>六、四种方式同时命中同一个元素，谁说了算</h2>
+    <p class="hint">下面这段文字被四条规则同时命中：@import 给绿色，style.css 给蓝色，内部 style 给黄色，行内 style 给红色。</p>
+    <div class="demo">
+      <pre><code>/* ④ import.css —— 最早加载，权重相同则被后写的覆盖 */
+.prio { color: #0f9d58; }
+
+/* ③ style.css —— 通过 link 引入，位置在 style 之前 */
+.prio { color: #2b6de5; }
+
+/* ② 本页 style —— 写在 link 之后，同权重时胜出 */
+.prio { color: #f0b429; }
+
+&lt;!-- ① 行内样式 —— 权重最高，最终以它为准 --&gt;
+&lt;p class="prio" style="color: #b42318;"&gt;…&lt;/p&gt;</code></pre>
+      <div class="stage">
+        <p class="prio" style="color: #b42318; font-weight: 600;">
+          四条规则都命中我，最后显示红色 —— 行内样式赢了
+        </p>
+        <p>把行内的 style 属性删掉，就会变成内部样式表的黄色；再把内部那条删掉，才轮到外部样式表的蓝色。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 七 ========== -->
+  <section id="sel1">
+    <h2>七、基础选择器：标签 / 类 / ID / 通配符 / 交集</h2>
+    <p class="hint">标签选择器范围最大，类选择器最常用，ID 全页只能出现一次，通配符 <code>*</code> 命中所有元素。</p>
+    <div class="demo">
+      <pre><code>/* 通配符：所有元素都命中，常用来清默认间距 */
+* { margin: 0; padding: 0; }
+
+/* 标签：所有 h3 都变深蓝 */
+h3 { color: #33415c; }
+
+/* 类：谁写 class="mark" 谁变红 */
+.mark { color: #b42318; font-weight: 600; }
+
+/* ID：全页唯一，一个页面只写一次 */
+#only-one { border-left: 3px solid #2b6de5; }
+
+/* 交集：.tag 和 .on 同时具备才命中 */
+.tag.on { background: #eaf1fe; color: #2b6de5; }</code></pre>
+      <div class="stage">
+        <h3>我是 h3，被标签选择器命中</h3>
+        <p>我是普通 p，没有 class</p>
+        <p class="mark">我多了 class="mark"，被类选择器命中</p>
+        <p id="only-one">我是 id="only-one"，整页只允许有一个</p>
+        <p>
+          <span class="tag">class="tag"</span>
+          <span class="tag on">class="tag on"</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 八 ========== -->
+  <section id="sel2">
+    <h2>八、组合选择器：群组、后代、子代、兄弟</h2>
+    <p class="hint">后代是“里面所有”，子代是“下一层”；兄弟看的是同级关系，不是包含关系。</p>
+    <div class="demo">
+      <pre><code>/* 群组：逗号分隔，共用一套样式 */
+.g-title, .g-note { color: #475467; }
+
+/* 后代（空格）：嵌套多深都能选到 */
+.menu li { border-left: 2px solid #d0d5dd; }
+
+/* 子代（&gt;）：只选第一层 li */
+.menu &gt; li { border-left: 3px solid #2b6de5; }
+
+/* 相邻兄弟（+）：只选紧跟其后的那一个 */
+h4 + p { color: #b42318; }
+
+/* 通用兄弟（~）：后面所有同级 p */
+h4 ~ p { padding-left: 12px; }</code></pre>
+      <div class="stage">
+        <p class="g-title">.g-title 和 .g-note 是群组，共用一条颜色规则</p>
+        <p class="g-note">字号另外写了一条，所以这两个看起来不完全一样</p>
+
+        <ul class="menu">
+          <li>第一项：直接子元素，蓝色左边框
+            <ul>
+              <li>孙子项：只被后代选择器命中，没有边框</li>
+              <li>孙子项：字号也更小</li>
+            </ul>
+          </li>
+          <li>第二项：同样是直接子元素</li>
+        </ul>
+
+        <h4>兄弟选择器演示</h4>
+        <p>紧跟 h4 的这一段：被 <code>h4 + p</code> 命中，红色加粗</p>
+        <p>第二段：只被 <code>h4 ~ p</code> 命中，只有左内边距</p>
+        <p>第三段：同样只被 <code>h4 ~ p</code> 命中</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 九 ========== -->
+  <section id="sel3">
+    <h2>九、属性选择器与伪类：:focus、:hover、:first-child、:nth-child、:not</h2>
+    <p class="hint">伪类描述的是“状态”或“位置”，要多动手点一点才看得到效果。</p>
+    <div class="demo">
+      <pre><code>/* 属性选择器：只挑 type="text" 的输入框 */
+input[type="text"] { border: 1px solid #d0d5dd; }
+
+/* :focus 获得焦点 */
+input[type="text"]:focus { border-color: #2b6de5; }
+
+/* 位置伪类 */
+.list li:first-child { color: #b42318; }
+.list li:last-child  { color: #0f9d58; }
+.list li:nth-child(2n) { background: #f2f4f7; }
+
+/* 否定伪类：除了 .active 都变淡 */
+.pills span:not(.active) { opacity: .45; }
+
+/* 交互伪类：鼠标悬停 */
+.btn:hover { background: #2b6de5; color: #fff; }</code></pre>
+      <div class="stage">
+        <p class="field-row">
+          <input type="text" placeholder="type=text：点我来聚焦" />
+          <input type="password" placeholder="type=password：不受影响" />
+        </p>
+
+        <ul class="list">
+          <li>第 1 项：:first-child 变红</li>
+          <li>第 2 项：:nth-child(2n) 灰底</li>
+          <li>第 3 项：普通项</li>
+          <li>第 4 项：偶数行，同时被 :last-child 变绿</li>
+        </ul>
+
+        <p class="pills">
+          <span class="active">我带着 .active</span>
+          <span>普通 span</span>
+          <span>也是普通 span</span>
+        </p>
+
+        <button class="btn" type="button">鼠标移上来，看 :hover</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 十 ========== -->
+  <section id="sel4">
+    <h2>十、伪元素：::before、::after、::first-letter、::selection</h2>
+    <p class="hint">伪元素在 HTML 里看不见，由 CSS 凭空“造”出一块内容，序号、图标、箭头常用它做。</p>
+    <div class="demo">
+      <pre><code>/* 首字下沉 */
+.drop::first-letter { float: left; font-size: 34px; }
+
+/* 计数器 + 圆形序号 */
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before {
+  content: counter(step);
+  /* 再把它定位成左侧的小圆点 */
+}
+
+/* 在元素末尾追加文字 */
+.append::after { content: "（这句是 ::after 追加的）"; }
+
+/* 选中文字时的样式 */
+::selection { background: #2b6de5; color: #fff; }</code></pre>
+      <div class="stage">
+        <p class="drop">伪元素可以把一段普通文字做成杂志开头的样子：只给首字母单独设置字号和颜色，
+          正文其余部分完全不受影响，也不用在 HTML 里额外套一个 span 标签。</p>
+
+        <ol class="steps">
+          <li>写结构：把内容放进 HTML</li>
+          <li>写样式：用选择器精确命中</li>
+          <li>看效果：F12 打开开发者工具核对</li>
+        </ol>
+
+        <p class="append">我会被追加一段说明</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

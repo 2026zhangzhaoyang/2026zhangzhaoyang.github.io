@@ -1,0 +1,128 @@
+/* =========================================================
+   style.css —— 外部样式表
+   引入方式：<link rel="stylesheet" href="style.css">
+   本文件负责 css.html 的整个页面框架：配色、字体、卡片、两栏布局
+   ========================================================= */
+
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1f2329;
+  --sub: #646a73;
+  --line: #e5e6eb;
+  --brand: #2b6de5;
+  --soft: #eaf1fe;
+  --code-bg: #1f2430;
+  --code-text: #e6e8ee;
+}
+
+/* 通配符选择器：清除浏览器默认的 margin / padding */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  padding: 36px 20px 72px;
+}
+
+.page { max-width: 1000px; margin: 0 auto; }
+
+h1 { font-size: 26px; letter-spacing: .5px; }
+.lead { color: var(--sub); font-size: 14px; margin-top: 8px; }
+
+/* 顶部导航 */
+.topnav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.topnav a {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--sub);
+  font-size: 13px;
+  text-decoration: none;
+}
+.topnav a:hover { border-color: var(--brand); color: var(--brand); }
+.topnav a.is-current { background: var(--brand); border-color: var(--brand); color: #fff; }
+.topnav a.is-current:hover { color: #fff; }
+
+/* 每个示例的卡片 */
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-top: 20px;
+}
+h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+h2::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+.hint { color: var(--sub); font-size: 13px; margin: 6px 0 14px; }
+
+/* 左代码 / 右效果 */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .demo { grid-template-columns: 1fr; }
+}
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+code { font-family: Consolas, "Courier New", monospace; }
+pre code { white-space: pre; }
+
+.stage {
+  border: 1px dashed #d0d5dd;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fbfcfe;
+  font-size: 14px;
+}
+.stage > * + * { margin-top: 10px; }
+
+/* 通用表格 */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--sub); font-weight: 500; background: #fafbfc; }
+td code { color: #b42318; }
+
+/* 四种方式对照表：首列不折行，免得“① 行内样式”被拆成两行 */
+.ov th:first-child,
+.ov td:first-child { white-space: nowrap; }
+
+/* --- ③ 外部样式表演示：下面这块样式就来自 style.css 本身 --- */
+.from-external {
+  border-left: 4px solid var(--brand);
+  background: var(--soft);
+  color: #1b4cb8;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+/* --- ⑤ 优先级实测：外部样式表给的蓝色 --- */
+.prio { color: var(--brand); }
