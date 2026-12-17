@@ -1,15 +1,18 @@
-# 10-30 表单练习
+# 10-30 作业（表格 + 表单两次练习）
 
-HTML 表单练习作业：form / label / input 的各种 type 与属性，以及 select、radio、checkbox 的区别。
+这个文件夹放 10-30 讲次的两次作业：表格排版练习、表单控件练习。打开 `index.html` 可以从导航页进任意一个。
 
 ## 文件说明
 
 | 文件 | 说明 |
 | --- | --- |
-| `form.html` | 练习页面，8 个分组，每项之间用 `<br>` 换行 |
-| `server.js` | 用 Node 自带 http 模块写的极简静态服务器（端口 8080） |
+| `index.html` | 作业导航页，两个练习的入口 |
+| `table.html` | 表格练习：`colspan` 横向合并、`rowspan` 纵向合并、表格排版表单 |
+| `form.html` | 表单练习，8 个分组，每项之间用 `<br>` 换行 |
+| `server.js` | 用 Node 自带 http 模块写的极简静态服务器（端口 8080，默认打开 index.html） |
+| `README.md` | 本说明 |
 
-## 练习内容
+## form.html 练习内容
 
 1. `label` 与 `input` 的两种绑定方式（`for` 指向 `id`、label 包裹 input）
 2. `input` 的 type 变体：text、password、email、tel、url、number、date、time、color、range、file、search、hidden
@@ -23,11 +26,12 @@ HTML 表单练习作业：form / label / input 的各种 type 与属性，以及
 ## 本地运行
 
 ```bash
-# 方式一：Node 静态服务器
+# 方式一：Node 静态服务器（默认打开表单页）
 node server.js
-# 浏览器打开 http://localhost:8080/form.html
+# http://localhost:8080/          → form.html
+# http://localhost:8080/table.html → 表格页
 
-# 方式二：VS Code 里右键 form.html → Open with Live Server
+# 方式二：VS Code 里右键 html 文件 → Open with Live Server
 ```
 
 ## 环境
