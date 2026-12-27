@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零做一个静态网站 · 教学手册</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* ===================== 设计变量 ===================== */
+:root{
+  --bg:#fbfbfd;
+  --panel:#ffffff;
+  --text:#16181d;
+  --muted:#5f6672;
+  --line:#e6e8ee;
+  --accent:#2f6df6;
+  --accent-soft:#eaf1ff;
+  --accent-2:#ff7a45;
+  --code-bg:#0d1117;
+  --code-text:#e6edf3;
+  --shadow:0 12px 30px rgba(16,24,40,.08);
+  --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#0e1116;
+  --panel:#151a22;
+  --text:#e8ecf3;
+  --muted:#98a2b3;
+  --line:#242b36;
+  --accent:#6ea8ff;
+  --accent-soft:#1b2740;
+  --accent-2:#ff9a6b;
+  --code-bg:#080b10;
+  --code-text:#dfe6ef;
+  --shadow:0 12px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;height:auto}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ===================== 顶栏 ===================== */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  height:58px;
+  display:flex;align-items:center;gap:16px;
+  padding:0 24px;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;letter-spacing:.02em}
+.brand-dot{
+  width:20px;height:20px;border-radius:7px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  flex:0 0 auto;
+}
+.brand small{font-weight:400;color:var(--muted);font-size:12px;margin-left:2px}
+.topbar-spacer{flex:1}
+.done-pill{
+  font-size:12px;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);
+  padding:4px 11px;border-radius:999px;white-space:nowrap;
+}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;
+  border:1px solid var(--line);background:transparent;color:var(--text);
+  cursor:pointer;display:grid;place-items:center;font-size:15px;
+  transition:background .18s,border-color .18s;
+}
+.icon-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.theme-glyph{
+  display:block;width:14px;height:14px;border-radius:50%;
+  border:1.6px solid currentColor;
+  background:linear-gradient(90deg,currentColor 0 50%,transparent 50% 100%);
+}
+.progress-rail{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+.progress-rail i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .12s linear}
+
+/* ===================== 骨架 ===================== */
+.shell{
+  max-width:1180px;margin:0 auto;padding:0 24px;
+  display:grid;grid-template-columns:236px minmax(0,1fr);gap:52px;
+}
+.sidebar{
+  position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;
+  padding:30px 0 40px;border-right:1px solid var(--line);
+  min-width:0;
+}
+.sidebar h4{
+  margin:0 0 12px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);font-weight:700;
+}
+.toc{list-style:none;margin:0;padding:0 18px 0 0;display:block}
+.toc li{margin:1px 0}
+.toc a{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;border-radius:9px;
+  font-size:13.5px;color:var(--muted);text-decoration:none;
+  transition:background .16s,color .16s;
+}
+.toc a span{font-size:11px;font-weight:700;color:var(--muted);opacity:.75;font-family:"JetBrains Mono",monospace}
+.toc a:hover{background:var(--accent-soft);color:var(--text);text-decoration:none}
+.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.toc a.active span{color:var(--accent);opacity:1}
+.doc{min-width:0;max-width:840px;padding:34px 0 130px}
+
+/* ===================== 首屏 ===================== */
+.hero{padding:22px 0 40px;border-bottom:1px solid var(--line)}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:700;letter-spacing:.08em;
+  color:var(--accent);background:var(--accent-soft);
+  padding:5px 12px;border-radius:999px;margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(30px,5vw,50px);font-weight:900;margin:0 0 16px;
+  letter-spacing:-.03em;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{font-size:17px;color:var(--muted);margin:0 0 26px;max-width:640px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:30px;margin-bottom:28px}
+.stat b{display:block;font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 22px;border-radius:11px;font-size:14.5px;font-weight:700;
+  border:1px solid transparent;cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s;
+  text-decoration:none;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(47,109,246,.32);text-decoration:none}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+/* ===================== 章节 ===================== */
+.chapter{padding:44px 0 8px;scroll-margin-top:76px}
+.chapter + .chapter{border-top:1px solid var(--line)}
+.chapter-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
+.chapter-head h2{
+  font-size:clamp(21px,2.6vw,27px);font-weight:900;margin:0;
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+}
+.chapter-head h2 .num{
+  font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;
+  color:var(--accent);background:var(--accent-soft);
+  padding:3px 8px;border-radius:7px;letter-spacing:.02em;
+}
+.done-btn{
+  flex:0 0 auto;font-size:12px;font-weight:700;white-space:nowrap;
+  color:var(--muted);background:transparent;
+  border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;cursor:pointer;transition:all .18s;
+}
+.done-btn:hover{border-color:var(--accent);color:var(--accent)}
+.done-btn.is-done{background:#e8f7ee;border-color:#8fd6ad;color:#14804a}
+html[data-theme="dark"] .done-btn.is-done{background:#123024;border-color:#2f6b4a;color:#6ee7b7}
+.lead{font-size:15.5px;color:var(--muted);margin:0 0 22px}
+.chapter h3{
+  font-size:16.5px;font-weight:900;margin:30px 0 10px;
+  padding-left:11px;border-left:3px solid var(--accent);
+}
+.chapter p{margin:0 0 14px}
+.chapter ul,.chapter ol{margin:0 0 16px;padding-left:22px}
+.chapter li{margin:5px 0}
+kbd{
+  font-family:"JetBrains Mono",monospace;font-size:12.5px;
+  background:var(--line);border-radius:5px;padding:1px 6px;
+  border-bottom:2px solid color-mix(in srgb,var(--muted) 35%,transparent);
+}
+.inline-code{
+  font-family:"JetBrains Mono",monospace;font-size:13.5px;
+  background:var(--accent-soft);color:var(--accent);
+  padding:1px 6px;border-radius:5px;
+  word-break:normal;overflow-wrap:anywhere;
+}
+
+/* ===================== 代码块 ===================== */
+.code{
+  margin:16px 0 22px;border-radius:12px;overflow:hidden;
+  background:var(--code-bg);border:1px solid rgba(255,255,255,.07);
+}
+.code-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 14px;background:rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.code-bar span{
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;
+  color:#8b98a9;letter-spacing:.04em;
+}
+.copy-btn{
+  font-size:11.5px;font-weight:600;color:#aeb9c7;
+  background:transparent;border:1px solid rgba(255,255,255,.13);
+  border-radius:6px;padding:3px 9px;cursor:pointer;transition:all .16s;
+}
+.copy-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.code pre{
+  margin:0;padding:15px 16px;overflow-x:auto;
+  font-size:13px;line-height:1.75;color:var(--code-text);
+  tab-size:2;
+}
+.code pre::-webkit-scrollbar{height:8px}
+.code pre::-webkit-scrollbar-thumb{background:#334;border-radius:4px}
+
+/* ===================== 表格 ===================== */
+.tbl{width:100%;border-collapse:collapse;margin:14px 0 24px;font-size:14px;table-layout:auto}
+.tbl th,.tbl td{
+  border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;
+  word-break:normal;overflow-wrap:break-word;
+}
+.tbl th{
+  background:color-mix(in srgb,var(--accent-soft) 60%,var(--panel));
+  font-weight:700;font-size:13.5px;
+}
+.tbl tbody tr:nth-child(even){background:color-mix(in srgb,var(--line) 28%,transparent)}
+.tbl td code{font-size:12.5px;color:var(--accent-2)}
+
+/* ===================== 提示卡 ===================== */
+.tip,.warn{
+  border-radius:12px;padding:14px 16px;margin:18px 0;
+  font-size:14.5px;border-left:3px solid;
+}
+.tip{background:color-mix(in srgb,var(--accent-soft) 55%,var(--panel));border-color:var(--accent)}
+.warn{background:color-mix(in srgb,var(--accent-2) 12%,var(--panel));border-color:var(--accent-2)}
+.tip strong,.warn strong{display:block;margin-bottom:3px;font-weight:900}
+.tip strong{color:var(--accent)}
+.warn strong{color:var(--accent-2)}
+.tip p:last-child,.warn p:last-child,.tip ul:last-child,.warn ul:last-child{margin-bottom:0}
+
+/* ===================== 路线图 ===================== */
+.route{
+  display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px;padding:0;list-style:none;
+}
+.route li{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:7px 15px 7px 8px;font-size:13.5px;font-weight:700;
+}
+.route li b{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:11.5px;
+  display:grid;place-items:center;font-family:"JetBrains Mono",monospace;flex:0 0 auto;
+}
+
+/* ===================== 盒子模型示意图 ===================== */
+.bm{margin:20px 0 16px;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent-2) 10%,transparent),color-mix(in srgb,var(--accent-2) 10%,transparent) 8px,transparent 8px,transparent 16px);border:1px dashed var(--accent-2);border-radius:10px;padding:26px}
+.bm-1{border:8px solid #ffb08a;border-radius:8px;background:color-mix(in srgb,var(--accent-2) 8%,var(--panel));padding:22px;position:relative}
+.bm-2{border:14px solid #8fd6ad;border-radius:7px;background:color-mix(in srgb,#16a34a 8%,var(--panel));padding:20px;position:relative}
+.bm-3{border:1px solid var(--line);background:var(--panel);padding:24px 12px;text-align:center;border-radius:5px}
+.bm-label{
+  position:absolute;top:-2px;left:10px;transform:translateY(-50%);
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;
+  letter-spacing:.04em;padding:1px 7px;border-radius:5px;
+  white-space:normal;max-width:calc(100% - 18px);line-height:1.45;
+}
+.bm-1>.bm-label{top:0;background:#fff0e8;color:#c2410c;transform:translateY(-52%)}
+.bm-2>.bm-label{top:0;background:#e8f7ee;color:#14804a;transform:translateY(-52%)}
+.bm-3 .bm-label{position:static;display:inline-block;transform:none;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+html[data-theme="dark"] .bm-1>.bm-label{background:#3a1f14}
+html[data-theme="dark"] .bm-2>.bm-label{background:#14301f}
+.bm-3 b{display:block;font-size:14px;font-weight:900;letter-spacing:.02em}
+.bm-3 small{color:var(--muted);font-size:12px}
+
+/* ===================== 轮播 demo ===================== */
+.slider{position:relative;overflow:hidden;border-radius:14px;margin:6px 0 18px;box-shadow:var(--shadow)}
+.slides{display:flex;transition:transform .45s ease}
+.slide{
+  flex:0 0 100%;height:210px;display:grid;place-items:center;
+  color:#fff;font-weight:900;font-size:44px;letter-spacing:.04em;
+}
+.slider-btn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border-radius:50%;
+  border:none;cursor:pointer;
+  background:rgba(255,255,255,.82);color:#16181d;
+  font-size:18px;line-height:1;display:grid;place-items:center;
+  transition:background .16s;
+}
+.slider-btn:hover{background:#fff}
+.slider-btn.prev{left:12px}
+.slider-btn.next{right:12px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:all .2s}
+.dots i.on{background:#fff;width:20px;border-radius:4px}
+
+/* ===================== 双栏练习场 ===================== */
+.lab{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 22px;
+}
+.lab-pane{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.lab-pane header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);
+  border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--line) 30%,transparent);
+}
+.lab-pane header em{font-style:normal;font-size:11px;font-weight:400;opacity:.8}
+.lab textarea{
+  flex:1;min-height:280px;border:none;resize:vertical;
+  padding:13px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;
+  background:var(--code-bg);color:var(--code-text);outline:none;tab-size:2;
+}
+.lab iframe{flex:1;min-height:280px;border:none;background:#fff;width:100%}
+.lab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+
+/* ===================== 清单 ===================== */
+.checklist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px}
+.checklist li{
+  display:flex;gap:11px;align-items:flex-start;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:12px 15px;font-size:14.5px;cursor:pointer;
+  transition:border-color .16s,background .16s;
+}
+.checklist li:hover{border-color:var(--accent)}
+.checklist li.on{border-color:#8fd6ad;background:color-mix(in srgb,#16a34a 7%,var(--panel))}
+.checklist .cb{
+  width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);
+  flex:0 0 auto;margin-top:3px;display:grid;place-items:center;
+  font-size:12px;color:transparent;font-weight:900;
+}
+.checklist li.on .cb{background:#16a34a;border-color:#16a34a;color:#fff}
+.checklist li.on span{color:var(--muted)}
+
+/* ===================== 步骤 ===================== */
+.steps{list-style:none;margin:18px 0 22px;padding:0;counter-reset:s}
+.steps li{
+  position:relative;padding:0 0 22px 44px;border-left:2px dashed var(--line);margin-left:14px;
+  counter-increment:s;
+}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{
+  content:counter(s);
+  position:absolute;left:-14px;top:-1px;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;
+  display:grid;place-items:center;
+}
+.steps li b{display:block;font-weight:900;margin-bottom:3px}
+.steps li span{color:var(--muted);font-size:14.5px}
+
+/* ===================== 页脚 ===================== */
+.footer{
+  margin-top:50px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;
+}
+.to-top{
+  position:fixed;right:22px;bottom:24px;z-index:50;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);cursor:pointer;
+  box-shadow:var(--shadow);font-size:15px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{transform:translateY(-3px);border-color:var(--accent);color:var(--accent)}
+
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr;gap:0;padding:0 16px}
+  .sidebar{
+    position:static;height:auto;overflow:visible;
+    padding:14px 0 10px;border-right:none;border-bottom:1px solid var(--line);
+  }
+  .sidebar h4{display:none}
+  .toc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;min-width:0;max-width:100%}
+  .toc li{flex:0 0 auto}
+  .toc a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+  .doc{padding-top:26px;max-width:none}
+  .lab{grid-template-columns:1fr}
+  .hero-stats{gap:18px 28px}
+  .tbl{font-size:13px}
+  .tbl th,.tbl td{padding:7px 9px}
+  .bm{padding:14px}
+  .bm-1{padding:16px}.bm-2{padding:14px}
+  .bm-label{font-size:10px}
+  .chapter-head{flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span>静态网站<span>制作手册</span></div>
+  <div class="topbar-spacer"></div>
+  <span class="done-pill" id="donePill">已完成 0 / 10</span>
+  <button class="icon-btn" id="themeBtn" title="切换深色 / 浅色" aria-label="切换主题"><span class="theme-glyph"></span></button>
+  <div class="progress-rail"><i id="progressBar"></i></div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h4>目录</h4>
+    <ul class="toc" id="toc">
+      <li><a href="#intro"><span>01</span>什么是静态网站</a></li>
+      <li><a href="#setup"><span>02</span>开工前的准备</a></li>
+      <li><a href="#html"><span>03</span>HTML 结构</a></li>
+      <li><a href="#css"><span>04</span>CSS 样式</a></li>
+      <li><a href="#box"><span>05</span>盒子模型</a></li>
+      <li><a href="#layout"><span>06</span>布局三件套</a></li>
+      <li><a href="#lab"><span>07</span>动手练习场</a></li>
+      <li><a href="#blocks"><span>08</span>五个常用组件</a></li>
+      <li><a href="#responsive"><span>09</span>响应式</a></li>
+      <li><a href="#deploy"><span>10</span>上线发布</a></li>
+    </ul>
+    <h4 style="margin-top:26px">最后</h4>
+    <ul class="toc">
+      <li><a href="#checklist"><span>✓</span>交付自检清单</a></li>
+    </ul>
+  </aside>
+
+  <main class="doc">
+
+    <!-- ===== 首屏 ===== -->
+    <section class="hero">
+      <div class="hero-tag">教学手册 · 计算机应用技术</div>
+      <h1>从零做一个<em>静态网站</em><br>并且让它真的能上网</h1>
+      <p>十个章节，从一行 <span class="inline-code">h1</span> 写到一个能分享的网址。所有代码都能直接抄，抄完就能跑。</p>
+      <div class="hero-stats">
+        <div class="stat"><b>10</b><span>个章节</span></div>
+        <div class="stat"><b>0</b><span>依赖 / 不用框架</span></div>
+        <div class="stat"><b>1</b><span>个 HTML 文件就够</span></div>
+        <div class="stat"><b>免费</b><span>托管方案</span></div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#intro">从第 1 章开始 →</a>
+        <a class="btn btn-ghost" href="#lab">直接进练习场</a>
+      </div>
+    </section>
+
+    <!-- ===== 01 ===== -->
+    <section class="chapter" id="intro" data-chapter="01">
+      <div class="chapter-head">
+        <h2><span class="num">01</span>先搞懂：什么是静态网站</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">三个文件，说清一件事。</p>
+
+      <p>静态网站就是<b>提前写好、内容固定</b>的一堆网页文件。浏览器来要，服务器把文件原样发过去，不查数据库、不现场拼页面。所以你写完的那一刻，页面长什么样就永远是那样。</p>
+
+      <table class="tbl">
+        <thead><tr><th>维度</th><th>静态网站</th><th>动态网站</th></tr></thead>
+        <tbody>
+          <tr><td>内容来源</td><td>写死在文件里</td><td>数据库 / 接口实时生成</td></tr>
+          <tr><td>访问速度</td><td>极快，直接发文件</td><td>要服务器运算，慢一档</td></tr>
+          <tr><td>成本</td><td>可以完全免费</td><td>服务器 + 数据库，按月付费</td></tr>
+          <tr><td>典型用途</td><td>个人主页、作品集、课程作业、文档站</td><td>电商、论坛、后台系统</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip">
+        <strong>一句话判断</strong>
+        <p>没有登录、没有评论、没有后台管理的网站，几乎都该做成静态的。你这次要交的期末项目，正是这一类。</p>
+      </div>
+
+      <h3>三件套各管什么</h3>
+      <table class="tbl">
+        <thead><tr><th>技术</th><th>比喻</th><th>负责</th></tr></thead>
+        <tbody>
+          <tr><td><b>HTML</b></td><td>骨架</td><td>有哪些内容：标题、段落、图片、链接</td></tr>
+          <tr><td><b>CSS</b></td><td>衣服</td><td>长什么样：颜色、字体、间距、排在哪</td></tr>
+          <tr><td><b>JS</b></td><td>肌肉</td><td>能做什么：点击、切换、轮播、校验</td></tr>
+        </tbody>
+      </table>
+
+      <h3>学习路线</h3>
+      <ul class="route">
+        <li><b>1</b>结构</li>
+        <li><b>2</b>样式</li>
+        <li><b>3</b>盒子模型</li>
+        <li><b>4</b>布局</li>
+        <li><b>5</b>组件</li>
+        <li><b>6</b>响应式</li>
+        <li><b>7</b>上线</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14.5px">别跳步。大多数"网站做不出来"，不是卡在布局，而是卡在第 1、2 步的名词没弄明白。</p>
+    </section>
+
+    <!-- ===== 02 ===== -->
+    <section class="chapter" id="setup" data-chapter="02">
+      <div class="chapter-head">
+        <h2><span class="num">02</span>开工前的准备</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">一把编辑器、一个浏览器，够了。</p>
+
+      <h3>工具</h3>
+      <ul>
+        <li><b>VS Code</b>（免费）：写代码。装一个 <span class="inline-code">Live Server</span> 插件，右键 <b>Open with Live Server</b>，保存文件浏览器自动刷新——这个体验能省掉一半调试时间。</li>
+        <li><b>Chrome / Edge</b>：按 <kbd>F12</kbd> 打开开发者工具，这是你最重要的排错工具。</li>
+        <li>什么都不装也能写：记事本存成 <span class="inline-code">.html</span>，双击用浏览器打开。</li>
+      </ul>
+
+      <h3>文件结构</h3>
+      <div class="code">
+        <div class="code-bar"><span>项目文件夹</span><button class="copy-btn">复制</button></div>
+<pre>my-site/
+├── index.html      ← 首页，名字必须叫 index
+├── style.css       ← 样式（外链进来）
+├── script.js       ← 交互（可以先不建）
+└── assets/         ← 图片、图标都扔这里
+    └── cover.jpg</pre>
+      </div>
+
+      <h3>命名三条铁律</h3>
+      <ol>
+        <li>全小写英文，不用中文、不用空格。要分词用短横线：<span class="inline-code">my-project.html</span>。</li>
+        <li>首页固定叫 <span class="inline-code">index.html</span>。服务器默认就找这个名字，改名等于网站打不开首页。</li>
+        <li>图片放 <span class="inline-code">assets/</span>，引用写相对路径 <span class="inline-code">assets/cover.jpg</span>。</li>
+      </ol>
+
+      <div class="warn">
+        <strong>最容易犯的错：图片写本地绝对路径</strong>
+        <p>写成 <span class="inline-code">src="C:\Users\xxx\Desktop\a.jpg"</span>，在你电脑上能看见，一上线全裂图——因为别人电脑上根本没有这个路径。永远用仓库内的相对路径。</p>
+      </div>
+    </section>
+
+    <!-- ===== 03 ===== -->
+    <section class="chapter" id="html" data-chapter="03">
+      <div class="chapter-head">
+        <h2><span class="num">03</span>HTML：把内容摆上桌</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">任何页面都从这段骨架开始，背下来都不亏。</p>
+
+      <div class="code">
+        <div class="code-bar"><span>index.html</span><button class="copy-btn">复制</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;我的个人网站&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;网站头部&lt;/header&gt;
+  &lt;main&gt;主要内容&lt;/main&gt;
+  &lt;footer&gt;页脚&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+
+      <h3>逐行看懂</h3>
+      <table class="tbl">
+        <thead><tr><th>这一行</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">&lt;!DOCTYPE html&gt;</span></td><td>声明这是 HTML5，不写浏览器会退回怪异模式</td></tr>
+          <tr><td><span class="inline-code">lang="zh-CN"</span></td><td>告诉浏览器和搜索引擎这是中文页面</td></tr>
+          <tr><td><span class="inline-code">&lt;meta charset&gt;</span></td><td>编码用 UTF-8，不写中文会变乱码</td></tr>
+          <tr><td><span class="inline-code">viewport</span></td><td>手机端不缩放的开关，漏了手机上看就是缩小版电脑页</td></tr>
+          <tr><td><span class="inline-code">&lt;title&gt;</span></td><td>浏览器标签页上的文字，也是搜索结果标题</td></tr>
+          <tr><td><span class="inline-code">&lt;link&gt;</span></td><td>把外部 CSS 接进来，一个文件管全站</td></tr>
+        </tbody>
+      </table>
+
+      <h3>常用标签（覆盖 90% 场景）</h3>
+      <table class="tbl">
+        <thead><tr><th>标签</th><th>用途</th><th>注意</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">h1 ~ h6</span></td><td>标题层级</td><td>一页只用一个 h1</td></tr>
+          <tr><td><span class="inline-code">p</span></td><td>段落</td><td>不要用 &lt;br&gt; 硬换行代替段落</td></tr>
+          <tr><td><span class="inline-code">a href</span></td><td>链接</td><td>站内跳转写 <span class="inline-code">#id</span>，站外要带 https</td></tr>
+          <tr><td><span class="inline-code">img src alt</span></td><td>图片</td><td>alt 必写，图裂了它就是替身文字</td></tr>
+          <tr><td><span class="inline-code">ul / ol / li</span></td><td>列表</td><td>导航栏本质就是一个 ul</td></tr>
+          <tr><td><span class="inline-code">div</span></td><td>通用容器</td><td>只用来分组，没有任何默认样式</td></tr>
+          <tr><td><span class="inline-code">span</span></td><td>行内小容器</td><td>给一句话里几个字单独上色用它</td></tr>
+          <tr><td><span class="inline-code">header / nav / main / section / footer</span></td><td>语义分区</td><td>能用就别全用 div</td></tr>
+          <tr><td><span class="inline-code">button</span></td><td>按钮</td><td>能点的用它，别用 div 假装按钮</td></tr>
+        </tbody>
+      </table>
+
+      <h3>属性和内容分清楚</h3>
+      <div class="code">
+        <div class="code-bar"><span>标签的构成</span><button class="copy-btn">复制</button></div>
+<pre>&lt;a href="about.html" class="nav-link"&gt;关于我&lt;/a&gt;
+   └──── 属性（写在尖括号里）────┘ └内容┘
+
+href  →  链接去哪      class  →  给 CSS 用的名字
+src   →  资源在哪      id     →  页面内唯一的名字，跳转锚点用它</pre>
+      </div>
+
+      <div class="tip">
+        <strong>语义化的好处</strong>
+        <p>写 <span class="inline-code">&lt;nav&gt;</span> 而不是 <span class="inline-code">&lt;div class="nav"&gt;</span>，代码自己会说话，老师看你的源码也能一眼分清结构，搜索引擎同样更认。</p>
+      </div>
+    </section>
+
+    <!-- ===== 04 ===== -->
+    <section class="chapter" id="css" data-chapter="04">
+      <div class="chapter-head">
+        <h2><span class="num">04</span>CSS：先会三条，页面立刻变样</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">样式 = 选谁 + 改什么。</p>
+
+      <h3>三种写法，只用外链</h3>
+      <div class="code">
+        <div class="code-bar"><span>三种引入方式</span><button class="copy-btn">复制</button></div>
+<pre>&lt;!-- 1. 外链（推荐）：一个 css 管全站，改一处全站生效 --&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+
+&lt;!-- 2. 页内 style 块：单页小项目可以 --&gt;
+&lt;style&gt; body { color: #333; } &lt;/style&gt;
+
+&lt;!-- 3. 元素 style 属性：临时调一下可以，别当主力 --&gt;
+&lt;p style="color: red"&gt;红字&lt;/p&gt;</pre>
+      </div>
+
+      <h3>选择器</h3>
+      <table class="tbl">
+        <thead><tr><th>写法</th><th>名字</th><th>什么时候用</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">p</span></td><td>标签选择器</td><td>统一某一类元素的默认样式</td></tr>
+          <tr><td><span class="inline-code">.card</span></td><td>类选择器</td><td><b>主力</b>，能复用，一个元素可以有多个类</td></tr>
+          <tr><td><span class="inline-code">#top</span></td><td>ID 选择器</td><td>页面唯一元素，一般只用来做锚点跳转</td></tr>
+          <tr><td><span class="inline-code">.card h3</span></td><td>后代选择器</td><td>只改卡片里的标题，别处不受影响</td></tr>
+          <tr><td><span class="inline-code">a:hover</span></td><td>伪类</td><td>鼠标移上去的样子</td></tr>
+          <tr><td><span class="inline-code">*</span></td><td>通配</td><td>只在重置样式时用，别乱写</td></tr>
+        </tbody>
+      </table>
+
+      <h3>一份能直接用的基础样式</h3>
+      <div class="code">
+        <div class="code-bar"><span>style.css</span><button class="copy-btn">复制</button></div>
+<pre>*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;                    /* 干掉浏览器默认 8px 外边距 */
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;            /* 行高，1.6~1.8 之间最舒服 */
+  color: #16181d;
+  background: #fbfbfd;
+}
+
+h1 { font-size: 40px; font-weight: 900; letter-spacing: -.02em; }
+h2 { font-size: 26px; margin: 40px 0 12px; }
+p  { margin: 0 0 14px; color: #3d4350; }
+
+a { color: #2f6df6; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img { max-width: 100%; height: auto; display: block; }</pre>
+      </div>
+
+      <h3>颜色和字体</h3>
+      <ul>
+        <li>颜色四种写法等价：<span class="inline-code">#2f6df6</span>、<span class="inline-code">rgb(47 109 246)</span>、<span class="inline-code">hsl(222 91% 57%)</span>、带透明度的 <span class="inline-code">rgba(47,109,246,.5)</span>。</li>
+        <li>字号单位：<span class="inline-code">px</span> 绝对、<span class="inline-code">rem</span> 相对根字号（1rem=16px，做适配更稳）、<span class="inline-code">%</span> 相对父级。</li>
+        <li>字体族一定要写 fallback（兜底），中文字体名建议加引号。</li>
+      </ul>
+
+      <h3>优先级：样式为什么不生效</h3>
+      <p>ID &gt; 类 &gt; 标签；同优先级时，<b>后面写的赢</b>。所以只用一个类名基本不会打架，别为了"保险"到处加 <span class="inline-code">!important</span>——加了以后你会更没法改。</p>
+      <p>排查方法：<kbd>F12</kbd> → <b>Elements</b> → 选中元素，右侧 Styles 里被划掉的那条就是被覆盖的规则，直接看清是谁赢了。</p>
+    </section>
+
+    <!-- ===== 05 ===== -->
+    <section class="chapter" id="box" data-chapter="05">
+      <div class="chapter-head">
+        <h2><span class="num">05</span>盒子模型：所有布局的地基</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">页面里每一个元素，都是一个套娃的盒子。</p>
+
+      <p>从里到外四层：<b>内容 content → 内边距 padding → 边框 border → 外边距 margin</b>。</p>
+
+      <div class="bm">
+        <div class="bm-1">
+          <span class="bm-label">margin 外边距 · 把别的盒子推开</span>
+          <div class="bm-2">
+            <span class="bm-label">border 边框 · 看得见的那条线</span>
+            <div class="bm-3">
+              <span class="bm-label">padding 内边距</span>
+              <b>content 内容区</b>
+              <small>文字、图片真正占的地方</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>必须加的一行：border-box</h3>
+      <div class="code">
+        <div class="code-bar"><span>style.css 第一行</span><button class="copy-btn">复制</button></div>
+<pre>*, *::before, *::after { box-sizing: border-box; }</pre>
+      </div>
+      <p>默认情况下 <span class="inline-code">width</span> 只算内容区。你写 <span class="inline-code">width: 300px; padding: 20px</span>，实际占位是 340px，两个并排就撑爆换行——这是新手最常见的"为什么排版突然歪了"。</p>
+      <p>加上 <span class="inline-code">border-box</span>，width 就是你看得见的宽度，算起来和设计稿一致。</p>
+
+      <h3>四个方向的简写</h3>
+      <div class="code">
+        <div class="code-bar"><span>简写规律</span><button class="copy-btn">复制</button></div>
+<pre>padding: 10px;                  /* 四边都是 10 */
+padding: 10px 20px;             /* 上下 10，左右 20 */
+padding: 10px 20px 30px;        /* 上 10，左右 20，下 30 */
+padding: 10px 20px 30px 40px;   /* 上 右 下 左，顺时针 */
+
+margin: 0 auto;                 /* 上下 0，左右均分 → 水平居中 */</pre>
+      </div>
+
+      <div class="warn">
+        <strong>margin 会合并</strong>
+        <p>上下相邻的两个盒子，margin 不会相加，而是取大的那个。所以别指望"两个 20px 变成 40px"，间距做不准时先怀疑这里。用 flex + <span class="inline-code">gap</span> 就不存在这个问题。</p>
+      </div>
+    </section>
+
+    <!-- ===== 06 ===== -->
+    <section class="chapter" id="layout" data-chapter="06">
+      <div class="chapter-head">
+        <h2><span class="num">06</span>布局三件套：Flex、Grid、定位</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">Flex 打天下，Grid 补一刀，定位收尾。</p>
+
+      <h3>Flex：一行代码把竖排变横排</h3>
+      <div class="code">
+        <div class="code-bar"><span>flex 常用组合</span><button class="copy-btn">复制</button></div>
+<pre>.row {
+  display: flex;
+  align-items: center;              /* 垂直居中 */
+  justify-content: space-between;   /* 两端对齐，中间自动撑开 */
+  gap: 16px;                        /* 子元素之间的间距 */
+}
+
+.card { flex: 1; }                  /* 三栏等宽：三个子元素都写 flex:1 */
+.fixed { flex: 0 0 220px; }         /* 侧栏固定宽度，不参与分配 */</pre>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>属性</th><th>常用值</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td>justify-content</td><td>flex-start / center / space-between / space-around</td><td>主轴（默认横向）怎么排</td></tr>
+          <tr><td>align-items</td><td>flex-start / center / stretch</td><td>交叉轴（默认纵向）怎么对齐</td></tr>
+          <tr><td>gap</td><td>16px / 1rem</td><td>子元素间距，比逐个写 margin 干净</td></tr>
+          <tr><td>flex-wrap</td><td>wrap</td><td>放不下就换行，别硬挤</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Grid：一行做出自适应网格</h3>
+      <div class="code">
+        <div class="code-bar"><span>grid 自适应列数</span><button class="copy-btn">复制</button></div>
+<pre>.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}</pre>
+      </div>
+      <p>这一行的意思是：每列最少 240px、能等分就等分，容器放不下就自动减少列数。宽屏 3~4 列、平板 2 列、手机 1 列，<b>完全不用写媒体查询</b>——卡片列表、相册、作品墙都适合这么写。</p>
+
+      <h3>定位：让元素脱离原来的位置</h3>
+      <table class="tbl">
+        <thead><tr><th>取值</th><th>行为</th><th>典型用途</th></tr></thead>
+        <tbody>
+          <tr><td>static</td><td>默认，老实待在文档流里</td><td>什么都不写就是它</td></tr>
+          <tr><td>relative</td><td>相对自己原来的位置挪，且给子元素当坐标系</td><td>给绝对定位的父盒子做"锚"</td></tr>
+          <tr><td>absolute</td><td>脱离文档流，相对最近的定位祖先定位</td><td>角标、关闭按钮、图片上的文字</td></tr>
+          <tr><td>fixed</td><td>相对浏览器窗口固定</td><td>右下角回到顶部、悬浮客服</td></tr>
+          <tr><td>sticky</td><td>滚到阈值后粘住</td><td>吸顶导航，做吸顶最省事</td></tr>
+        </tbody>
+      </table>
+      <p><span class="inline-code">z-index</span> 管谁压在上面，数字越大越靠前，但<b>只对定位元素有效</b>——给 static 元素加 z-index 是没反应的。</p>
+
+      <h3>垂直水平双居中（任选一种）</h3>
+      <div class="code">
+        <div class="code-bar"><span>三种居中</span><button class="copy-btn">复制</button></div>
+<pre>/* 1. flex：最推荐，不需要知道尺寸 */
+.center { display: flex; align-items: center; justify-content: center; }
+
+/* 2. grid：最短 */
+.center { display: grid; place-items: center; }
+
+/* 3. 绝对定位：老办法，看别人代码时认得就行 */
+.center { position: absolute; inset: 0; margin: auto; width: 200px; height: 100px; }</pre>
+      </div>
+    </section>
+
+    <!-- ===== 07 ===== -->
+    <section class="chapter" id="lab" data-chapter="07">
+      <div class="chapter-head">
+        <h2><span class="num">07</span>动手练习场：边改边看</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">左边改代码，右边的预览 0.3 秒后自动刷新。</p>
+
+      <div class="lab-actions">
+        <button class="btn btn-ghost" id="labReset">恢复初始代码</button>
+        <button class="btn btn-ghost" id="labCard">换成卡片网格</button>
+      </div>
+      <div class="lab">
+        <div class="lab-pane">
+          <header>编辑区 <em>HTML + CSS 都可以写</em></header>
+          <textarea id="labCode" spellcheck="false"></textarea>
+        </div>
+        <div class="lab-pane">
+          <header>预览 <em>相当于一个真浏览器</em></header>
+          <iframe id="labView" title="预览"></iframe>
+        </div>
+      </div>
+
+      <p>建议按顺序试这四件事，每改一次看右边：</p>
+      <ol>
+        <li>把 <span class="inline-code">background</span> 的颜色改成别的十六进制值。</li>
+        <li>把 <span class="inline-code">padding: 24px</span> 改成 <span class="inline-code">padding: 60px</span>，观察盒子怎么胖起来。</li>
+        <li>给外层加 <span class="inline-code">display: flex</span>，再放两个兄弟元素试试。</li>
+        <li>点上面"换成卡片网格"，看 Grid 那行代码怎么变出三列。</li>
+      </ol>
+    </section>
+
+    <!-- ===== 08 ===== -->
+    <section class="chapter" id="blocks" data-chapter="08">
+      <div class="chapter-head">
+        <h2><span class="num">08</span>五个常用组件，直接抄</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">导航栏、卡片、轮播、表格、按钮——作业里翻来覆去就这几样。</p>
+
+      <h3>8.1 吸顶导航栏</h3>
+      <div class="code">
+        <div class="code-bar"><span>结构 + 样式</span><button class="copy-btn">复制</button></div>
+<pre>&lt;header class="site-header"&gt;
+  &lt;a class="logo" href="#"&gt;ZHANG · 个人主页&lt;/a&gt;
+  &lt;nav&gt;
+    &lt;a href="#work"&gt;作品&lt;/a&gt;
+    &lt;a href="#about"&gt;关于&lt;/a&gt;
+    &lt;a href="#contact"&gt;联系&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>style.css</span><button class="copy-btn">复制</button></div>
+<pre>.site-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px; padding: 0 24px;
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #e6e8ee;
+}
+.site-header .logo { font-weight: 900; color: #16181d; }
+.site-header nav { display: flex; gap: 22px; font-size: 14px; }</pre>
+      </div>
+      <p>三个关键点：<span class="inline-code">sticky</span> 做吸顶、<span class="inline-code">flex + space-between</span> 把左标右导航分开、<span class="inline-code">z-index</span> 保证它压住下面的内容。</p>
+
+      <h3>8.2 卡片列表</h3>
+      <div class="code">
+        <div class="code-bar"><span>六行做出作品墙</span><button class="copy-btn">复制</button></div>
+<pre>&lt;section class="cards"&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;登录注册&lt;/h3&gt;
+    &lt;p&gt;表单结构 + 输入校验&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;轮播图&lt;/h3&gt;
+    &lt;p&gt;自动播放 + 手动切换&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/section&gt;
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.card {
+  padding: 22px; border: 1px solid #e6e8ee; border-radius: 14px; background: #fff;
+  transition: transform .2s, box-shadow .2s;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.08); }</pre>
+      </div>
+
+      <h3>8.3 轮播图：先看效果，再抄代码</h3>
+      <p>下面这个轮播就是本章代码跑出来的效果，会自动播放，也能点箭头和圆点。</p>
+
+      <div class="slider" id="demoSlider">
+        <div class="slides" id="demoSlides">
+          <div class="slide" style="background:linear-gradient(135deg,#2f6df6,#7db0ff)">01</div>
+          <div class="slide" style="background:linear-gradient(135deg,#ff7a45,#ffb694)">02</div>
+          <div class="slide" style="background:linear-gradient(135deg,#16a34a,#6ee7b7)">03</div>
+        </div>
+        <button class="slider-btn prev" id="demoPrev" aria-label="上一张">‹</button>
+        <button class="slider-btn next" id="demoNext" aria-label="下一张">›</button>
+        <div class="dots" id="demoDots"></div>
+      </div>
+
+      <div class="code">
+        <div class="code-bar"><span>结构</span><button class="copy-btn">复制</button></div>
+<pre>&lt;div class="slider"&gt;
+  &lt;div class="slides"&gt;
+    &lt;div class="slide" style="background:linear-gradient(135deg,#2f6df6,#7db0ff)"&gt;01&lt;/div&gt;
+    &lt;div class="slide" style="background:linear-gradient(135deg,#ff7a45,#ffb694)"&gt;02&lt;/div&gt;
+    &lt;div class="slide" style="background:linear-gradient(135deg,#16a34a,#6ee7b7)"&gt;03&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class="prev"&gt;‹&lt;/button&gt;
+  &lt;button class="next"&gt;›&lt;/button&gt;
+&lt;/div&gt;</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>样式</span><button class="copy-btn">复制</button></div>
+<pre>.slider { position: relative; overflow: hidden; border-radius: 16px; }
+
+.slides { display: flex; transition: transform .45s ease; }
+.slide  { flex: 0 0 100%; height: 260px; display: grid; place-items: center;
+          color: #fff; font-size: 48px; font-weight: 900; }
+
+.slider button {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: none; border-radius: 50%;
+  background: rgba(255,255,255,.85); cursor: pointer;
+}
+.slider .prev { left: 12px; }
+.slider .next { right: 12px; }</pre>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>交互</span><button class="copy-btn">复制</button></div>
+<pre>const slides = document.querySelector('.slides');
+const total = slides.children.length;
+let i = 0;
+
+function go(n) {
+  i = (n + total) % total;                                   // 循环取余，越过末尾回到第一张
+  slides.style.transform = `translateX(${-i * 100}%)`;       // 整体往左推 i 屏
+}
+
+document.querySelector('.next').onclick = () => go(i + 1);
+document.querySelector('.prev').onclick = () => go(i - 1);
+setInterval(() => go(i + 1), 3000);                          // 自动播放</pre>
+      </div>
+      <div class="tip">
+        <strong>原理一句话</strong>
+        <p>把三张图用 flex 横排成一条长带子，外层 <span class="inline-code">overflow:hidden</span> 只露出一张；要把第几张露出来，就把整条带子 <span class="inline-code">translateX</span> 推几屏。<b>不要</b>用 <span class="inline-code">display:none</span> 逐张切换，那样没有滑动动画。</p>
+      </div>
+
+      <h3>8.4 表格（成绩、课表、参数对比）</h3>
+      <div class="code">
+        <div class="code-bar"><span>表格样式</span><button class="copy-btn">复制</button></div>
+<pre>.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th, .tbl td { border: 1px solid #e6e8ee; padding: 9px 12px; text-align: left; }
+.tbl th { background: #eaf1ff; font-weight: 700; }
+.tbl tbody tr:nth-child(even) { background: #f8f9fc; }   /* 斑马纹，读长表格不串行 */</pre>
+      </div>
+
+      <h3>8.5 按钮和输入框</h3>
+      <div class="code">
+        <div class="code-bar"><span>能看的基础控件</span><button class="copy-btn">复制</button></div>
+<pre>.btn {
+  padding: 10px 22px; border: none; border-radius: 10px;
+  background: #2f6df6; color: #fff; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: transform .16s, box-shadow .16s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47,109,246,.3); }
+
+input, textarea {
+  width: 100%; padding: 10px 12px; font: inherit;
+  border: 1px solid #e6e8ee; border-radius: 10px; background: #fff;
+  outline: none; transition: border-color .16s, box-shadow .16s;
+}
+input:focus, textarea:focus { border-color: #2f6df6; box-shadow: 0 0 0 3px rgba(47,109,246,.15); }</pre>
+      </div>
+      <p><span class="inline-code">font: inherit</span> 这行别漏——输入框默认用自己的字体，不继承的话和你页面字体会打架，看着就不像一套东西。</p>
+    </section>
+
+    <!-- ===== 09 ===== -->
+    <section class="chapter" id="responsive" data-chapter="09">
+      <div class="chapter-head">
+        <h2><span class="num">09</span>响应式：一套代码适配手机</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">先让它在窄屏别炸，再谈好看。</p>
+
+      <h3>四件事按顺序做</h3>
+      <ol>
+        <li><b>viewport</b>：<span class="inline-code">&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span>，第 3 章的骨架里已经写了。这是手机适配的总开关。</li>
+        <li><b>媒体查询</b>：从桌面往下改，<span class="inline-code">max-width</span> 判断"小于多少时换一套"。</li>
+        <li><b>单位</b>：正文字号用 rem，宽度用 % / fr，标题用 <span class="inline-code">clamp()</span> 平滑缩放。</li>
+        <li><b>图片</b>：<span class="inline-code">img { max-width: 100%; height: auto; }</span>，不加这句横向滚动条必出现。</li>
+      </ol>
+
+      <div class="code">
+        <div class="code-bar"><span>媒体查询</span><button class="copy-btn">复制</button></div>
+<pre>/* 桌面：三栏卡片 */
+.cards { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 768px) {
+  .cards { grid-template-columns: 1fr; }     /* 手机：一列 */
+  .site-header nav { display: none; }        /* 手机先藏起导航，进阶再做成汉堡菜单 */
+  h1 { font-size: 28px; }
+  .lab { grid-template-columns: 1fr; }       /* 双栏变单栏 */
+}</pre>
+      </div>
+
+      <div class="code">
+        <div class="code-bar"><span>让字号自己缩放</span><button class="copy-btn">复制</button></div>
+<pre>h1 { font-size: clamp(28px, 6vw, 48px); }
+/* 最小 28px，理想是视口宽度的 6%，最大不超过 48px */</pre>
+      </div>
+
+      <h3>怎么验</h3>
+      <p><kbd>F12</kbd> → 左上角"手机 + 平板"图标（或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>），选 iPhone SE（375px）看一遍。三个检查点：有没有横向滚动条、文字有没有被截断、按钮能不能点准。</p>
+    </section>
+
+    <!-- ===== 10 ===== -->
+    <section class="chapter" id="deploy" data-chapter="10">
+      <div class="chapter-head">
+        <h2><span class="num">10</span>上线发布：让别人用网址打开</h2>
+        <button class="done-btn">标记完成</button>
+      </div>
+      <p class="lead">本地写完不算完成，有网址才算。</p>
+
+      <p>这套流程是"代码放 Gitee，自动同步到 GitHub，GitHub Pages 负责发布"——免费、不用买域名和服务器。</p>
+
+      <ol class="steps">
+        <li><b>建 GitHub 仓库</b><span>仓库名必须是 <span class="inline-code">用户名.github.io</span>，一字不差；可见性选 Public；Add README / .gitignore / license 三个复选框全部不勾。</span></li>
+        <li><b>生成访问令牌</b><span>头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾上 <b>repo</b>，有效期选 90 天。生成后那串 <span class="inline-code">ghp_</span> 开头的字符<b>只显示一次</b>，立刻复制存好。</span></li>
+        <li><b>在 Gitee 配镜像</b><span>进你的项目仓库 → 管理 → 仓库镜像管理 → 添加镜像。方向选 <b>Push</b>（Gitee → GitHub，别选 Pull）；镜像仓库选 <span class="inline-code">用户名.github.io</span>；私人令牌粘贴刚才那串，注意别带空格和换行。</span></li>
+        <li><b>触发第一次同步</b><span>在镜像列表点这一行的「更新」。然后去 GitHub 仓库确认文件已经到位、提交时间是新的。两次手动更新最少隔 5 分钟；单次同步超过 30 分钟会算超时。</span></li>
+        <li><b>开启 Pages</b><span>GitHub 仓库 → Settings → Pages → Source 选 <b>Deploy from a branch</b> → 分支按仓库首页实际显示选（master 或 main）→ 目录 <span class="inline-code">/ (root)</span> → Save。</span></li>
+        <li><b>等构建，拿地址</b><span>点仓库顶部 Actions，看到 <span class="inline-code">pages build and deployment</span> 从黄点变绿色对勾就是成功。回到 Settings → Pages 顶部会显示 <span class="inline-code">Your site is live at …</span>，打开 <span class="inline-code">https://用户名.github.io</span>。第一次可能要等 1~10 分钟，先 404 是正常的。</span></li>
+      </ol>
+
+      <div class="warn">
+        <strong>三条铁律，记住能少熬两晚</strong>
+        <ul>
+          <li><b>以后只改 Gitee，不改 GitHub。</b>下次同步会把 GitHub 覆盖掉，白改。</li>
+          <li><b>图片先进仓库，再写相对路径。</b>粘本地路径、或者把图片拖进网页编辑器变成 base64，都容易出问题。</li>
+          <li><b>令牌会过期（90 天）。</b>哪天同步突然失败，先查令牌，重新生成一个贴回 Gitee 镜像设置里就行。</li>
+        </ul>
+      </div>
+
+      <div class="tip">
+        <strong>更新后怎么确认真的生效</strong>
+        <p>两步都要对上：GitHub 仓库里文件的<b>提交时间是新的</b> + Actions 里<b>又跑了一次</b>并且变绿。只对上一个，说明卡在中间某一环。</p>
+      </div>
+    </section>
+
+    <!-- ===== 清单 ===== -->
+    <section class="chapter" id="checklist" data-chapter="fin">
+      <div class="chapter-head">
+        <h2><span class="num">✓</span>交付前自检清单</h2>
+      </div>
+      <p class="lead">点一下勾掉一项，所有条都变绿再交。</p>
+
+      <ul class="checklist" id="checklistItems">
+        <li><span class="cb">✓</span><span><b>index.html</b> 在仓库根目录，双击就能打开</span></li>
+        <li><span class="cb">✓</span><span>所有图片都有 <b>alt</b>，路径是 <b>assets/</b> 开头的相对路径</span></li>
+        <li><span class="cb">✓</span><span>375px 宽度下没有横向滚动条</span></li>
+        <li><span class="cb">✓</span><span>按 F12 看 Console，没有红色报错</span></li>
+        <li><span class="cb">✓</span><span>导航栏每个链接都能跳到对应位置</span></li>
+        <li><span class="cb">✓</span><span>页面里没有 Lorem ipsum、TODO、"这里放图" 之类占位文字</span></li>
+        <li><span class="cb">✓</span><span>README 写清了项目简介、用到的技术点、访问地址</span></li>
+        <li><span class="cb">✓</span><span>Pages 网址在无痕窗口里也能正常打开</span></li>
+      </ul>
+
+      <div class="footer">
+        <span>从零做一个静态网站 · 教学手册</span>
+        <span>纯 HTML / CSS / JS，无框架、无依赖</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button class="to-top" id="toTop" title="回到顶部">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- localStorage 安全封装（file:// 下可能被限制） ---------- */
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ---------- 主题 ---------- */
+  var root = document.documentElement;
+  var savedTheme = store.get('tut-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  $('#themeBtn').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    store.set('tut-theme', next);
+  });
+
+  /* ---------- 滚动进度条 + 回顶按钮 ---------- */
+  var bar = $('#progressBar');
+  var toTop = $('#toTop');
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    bar.style.width = (p * 100).toFixed(2) + '%';
+    if (p > 0.02) toTop.classList.add('show'); else toTop.classList.remove('show');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  /* ---------- 目录高亮 ---------- */
+  var links = $$('#toc a');
+  var chapters = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function setActive(id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (e) { return e.isIntersecting; });
+      if (visible.length) setActive(visible[0].target.id);
+    }, { rootMargin: '-72px 0px -62% 0px', threshold: 0 });
+    chapters.forEach(function (c) { io.observe(c); });
+  }
+
+  /* ---------- 复制按钮 ---------- */
+  $$('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var text = pre.innerText;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* ---------- 章节完成勾选 ---------- */
+  var doneSet = {};
+  try { JSON.parse(store.get('tut-done') || '[]').forEach(function (k) { doneSet[k] = 1; }); } catch (e) {}
+  var donePill = $('#donePill');
+  var doneBtns = $$('.done-btn');
+
+  function refreshCount() {
+    var n = doneBtns.filter(function (b) { return b.classList.contains('is-done'); }).length;
+    donePill.textContent = '已完成 ' + n + ' / ' + doneBtns.length;
+  }
+  doneBtns.forEach(function (btn) {
+    var key = btn.closest('.chapter').dataset.chapter;
+    if (doneSet[key]) { btn.classList.add('is-done'); btn.textContent = '已掌握 ✓'; }
+    btn.addEventListener('click', function () {
+      btn.classList.toggle('is-done');
+      var on = btn.classList.contains('is-done');
+      btn.textContent = on ? '已掌握 ✓' : '标记完成';
+      doneSet[key] = on ? 1 : 0;
+      var arr = Object.keys(doneSet).filter(function (k) { return doneSet[k]; });
+      store.set('tut-done', JSON.stringify(arr));
+      refreshCount();
+    });
+  });
+  refreshCount();
+
+  /* ---------- 页内轮播 demo ---------- */
+  var slidesEl = $('#demoSlides');
+  var dotsBox = $('#demoDots');
+  var idx = 0;
+  var count = slidesEl ? slidesEl.children.length : 0;
+
+  function goSlide(n) {
+    if (!count) return;
+    idx = (n + count) % count;
+    slidesEl.style.transform = 'translateX(' + (-idx * 100) + '%)';
+    Array.prototype.forEach.call(dotsBox.children, function (d, i) {
+      d.classList.toggle('on', i === idx);
+    });
+  }
+  if (count) {
+    for (var d = 0; d < count; d++) {
+      var dot = document.createElement('i');
+      (function (n) {
+        dot.addEventListener('click', function () { goSlide(n); });
+      })(d);
+      dotsBox.appendChild(dot);
+    }
+    goSlide(0);
+    $('#demoNext').addEventListener('click', function () { goSlide(idx + 1); });
+    $('#demoPrev').addEventListener('click', function () { goSlide(idx - 1); });
+    setInterval(function () { goSlide(idx + 1); }, 3800);
+  }
+
+  /* ---------- 练习场 ---------- */
+  var LAB_DEFAULT = [
+    '<div class="card">',
+    '  <h1>你好，世界</h1>',
+    '  <p>这是我自己写的第一个网页。</p>',
+    '  <button>点我</button>',
+    '</div>',
+    '',
+    '<style>',
+    '  body { margin: 0; padding: 24px; font-family: system-ui, "Microsoft YaHei", sans-serif; background: #f6f8fc; }',
+    '  .card {',
+    '    background: #fff;',
+    '    border-radius: 14px;',
+    '    padding: 24px;',
+    '    border: 1px solid #e6e8ee;',
+    '    max-width: 360px;',
+    '  }',
+    '  h1 { margin: 0 0 8px; font-size: 26px; }',
+    '  p  { margin: 0 0 16px; color: #5f6672; line-height: 1.7; }',
+    '  button { padding: 9px 20px; border: none; border-radius: 9px;',
+    '           background: #2f6df6; color: #fff; font-weight: 700; cursor: pointer; }',
+    '</style>'
+  ].join('\n');
+
+  var LAB_GRID = [
+    '<h1 style="font-family:system-ui,sans-serif;font-size:22px;margin:0 0 14px">作品集</h1>',
+    '<div class="cards">',
+    '  <article class="card"><h3>登录注册</h3><p>表单 + 校验</p></article>',
+    '  <article class="card"><h3>轮播图</h3><p>自动播放</p></article>',
+    '  <article class="card"><h3>导航栏</h3><p>吸顶 + 锚点</p></article>',
+    '  <article class="card"><h3>详情页</h3><p>图文排版</p></article>',
+    '</div>',
+    '',
+    '<style>',
+    '  body { margin: 0; padding: 24px; font-family: system-ui, "Microsoft YaHei", sans-serif; background: #f6f8fc; }',
+    '  .cards {',
+    '    display: grid;',
+    '    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));',
+    '    gap: 14px;',
+    '  }',
+    '  .card { background: #fff; border: 1px solid #e6e8ee; border-radius: 12px; padding: 16px; }',
+    '  .card h3 { margin: 0 0 4px; font-size: 15px; }',
+    '  .card p  { margin: 0; color: #5f6672; font-size: 13px; }',
+    '</style>'
+  ].join('\n');
+
+  var labCode = $('#labCode');
+  var labView = $('#labView');
+  var timer = null;
+
+  function renderLab() {
+    labView.srcdoc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
+      labCode.value + '</body></html>';
+  }
+  function scheduleLab() {
+    clearTimeout(timer);
+    timer = setTimeout(renderLab, 320);
+  }
+  labCode.value = LAB_DEFAULT;
+  renderLab();
+  labCode.addEventListener('input', scheduleLab);
+  labCode.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = labCode.selectionStart;
+      labCode.value = labCode.value.slice(0, s) + '  ' + labCode.value.slice(labCode.selectionEnd);
+      labCode.selectionStart = labCode.selectionEnd = s + 2;
+      scheduleLab();
+    }
+  });
+  $('#labReset').addEventListener('click', function () { labCode.value = LAB_DEFAULT; renderLab(); });
+  $('#labCard').addEventListener('click', function () { labCode.value = LAB_GRID; renderLab(); });
+
+  /* ---------- 自检清单 ---------- */
+  var checks = $$('#checklistItems li');
+  var checked = [];
+  try { checked = JSON.parse(store.get('tut-checks') || '[]'); } catch (e) {}
+  checks.forEach(function (li, i) {
+    if (checked.indexOf(i) > -1) li.classList.add('on');
+    li.addEventListener('click', function () {
+      li.classList.toggle('on');
+      var arr = [];
+      checks.forEach(function (el, j) { if (el.classList.contains('on')) arr.push(j); });
+      store.set('tut-checks', JSON.stringify(arr));
+    });
+  });
+})();
+</script>
+</body>
+</html>
