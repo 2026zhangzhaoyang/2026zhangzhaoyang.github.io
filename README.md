@@ -4,7 +4,8 @@
 
 网站本身就是一个纯静态页面：单个 `index.html`，不依赖任何框架、构建工具或后端服务，双击即可在浏览器打开，也可以直接部署到 GitHub Pages / Gitee Pages。
 
-- GitHub Pages：https://2026zhangzhaoyang.github.io/2026-front-final-project/
+- 网站主页：https://2026zhangzhaoyang.github.io/
+- 备用地址：https://2026zhangzhaoyang.github.io/2026-front-final-project/
 - 在线预览：https://4mu26sd484eev.doubao.link/app/app_17ms0486ccu
 - 技术栈：HTML5 + CSS3 + 原生 JavaScript
 
@@ -75,10 +76,11 @@
 
 1. **Gitee 仓库**：`2602张朝阳/2026-front-final-project`（master 分支），日常只在这里改代码。
 2. **仓库镜像管理**：方向 **Push**（Gitee → GitHub），目标仓库 `2026zhangzhaoyang/2026-front-final-project`，私人令牌为 GitHub personal access token（classic，勾选 `repo`）。本仓库每次提交都会自动触发一次同步，也可在镜像列表手动点「更新」（两次之间至少隔 5 分钟）。
-3. **GitHub 仓库**：`2026zhangzhaoyang/2026-front-final-project`。
-4. **GitHub Pages**：`Settings → Pages`，Source 选 **Deploy from a branch**，分支 `master`，目录 `/ (root)`。
-5. **访问地址**：https://2026zhangzhaoyang.github.io/2026-front-final-project/
+3. **GitHub 仓库（镜像目标）**：`2026zhangzhaoyang/2026-front-final-project`，开启 Pages 后地址为 https://2026zhangzhaoyang.github.io/2026-front-final-project/
+4. **GitHub 仓库（主页展示）**：`2026zhangzhaoyang.github.io`，master 分支内容与期末作品一致，作为根域名站点发布；旧作业内容备份在 `archive-2026-12-27` 分支。
+5. **GitHub Pages** 两处配置相同：`Settings → Pages`，Source 选 **Deploy from a branch**，分支 `master`，目录 `/ (root)`。
+6. **访问地址**：https://2026zhangzhaoyang.github.io/
 
-更新内容的顺序：改 Gitee → 提交 → 等待镜像同步完成 → GitHub Pages 自动重新构建 → 刷新网址。不要直接改 GitHub，否则下次同步会被覆盖。
+更新内容的顺序：改 Gitee → 提交 → 等待镜像同步完成 → GitHub Pages 自动重新构建 → 刷新网址。不要直接改 GitHub，否则下次同步会被覆盖（`2026zhangzhaoyang.github.io` 不在镜像范围内，需要单独推送一次）。
 
 > 注意：GitHub 的 personal access token 有有效期（本项目设为 90 天），到期后同步会失败，需要重新生成并回填到 Gitee 镜像设置中。
